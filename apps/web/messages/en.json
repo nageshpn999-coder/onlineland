@@ -58,6 +58,7 @@
   "featured": {
     "title": "Featured properties",
     "perAcre": "per acre",
+    "video": "Video",
     "perMonth": "per month",
     "forSale": "For sale",
     "forRent": "For rent",

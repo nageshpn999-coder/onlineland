@@ -183,6 +183,21 @@ class PropertyCard extends ConsumerWidget {
                       child: Text(p.code ?? '', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Brand.ink)),
                     ),
                   ),
+                  if (p.showsVideo)
+                    Positioned(
+                      left: 10,
+                      bottom: 10,
+                      child: Container(
+                        key: Key('video-badge-${p.id}'),
+                        padding: const EdgeInsets.fromLTRB(6, 4, 10, 4),
+                        decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.72), borderRadius: BorderRadius.circular(20)),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          const Icon(Icons.play_circle_fill, color: Colors.white, size: 20),
+                          const SizedBox(width: 4),
+                          Text(s.videoBadge, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
+                        ]),
+                      ),
+                    ),
                   Positioned(
                     right: 6,
                     top: 6,

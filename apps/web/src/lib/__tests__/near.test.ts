@@ -56,7 +56,7 @@ describe('near me filters', () => {
       price: 100, priceBasis: 'total', total: 100, area: 1, areaUnit: 'acre',
       location: { district: 'narayanpet', mandal, village: '', lat, lng },
       facing: null, roadAccess: null, waterSource: null, rera: null, coverPath: null, photoCount: 0,
-      isFeatured: false, docsVerified: false, createdAt: 1,
+      isFeatured: false, docsVerified: false, hasVideo: false, createdAt: 1,
     }) as unknown as PublicProperty;
 
   it('sorts nearest first, adds distances and applies the radius', () => {

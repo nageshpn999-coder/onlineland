@@ -285,3 +285,8 @@ Approved for "everything that does not need the laptop".
 ## Admin: delete a listing ✅ (28 Nov 2026)
 - New callable `deleteProperty` (admin only): removes the listing, media, private contact, stats and its Storage files; keeps leads/payments; writes an audit log. Tests in functions.test.ts.
 - Admin listing drawer: "🗑 ప్రాపర్టీ తొలగించండి" with a confirm step. Needed to remove test listings from prod.
+
+## ▶ Video badge on listing cards ✅ (30 Nov 2026)
+- Nagesh: buyers think a card is only a photo; the video shows only after opening the listing.
+- New `properties.hasVideo`, kept in step by the `onPropertyMediaWritten` function (video or YouTube media added/removed). `scripts/backfill-has-video.mjs` runs after each functions deploy for older listings.
+- App and website cards show a dark "▶ వీడియో / Video" pill at the bottom-left of the photo. Tests: functions, web e2e, app widget test.

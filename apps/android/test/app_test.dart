@@ -32,6 +32,8 @@ void main() {
     await pumpApp(tester);
     expect(find.text('మీకు సరైన ఆస్తిని కనుగొనండి'), findsOneWidget);
     expect(find.text('డెమో వెర్షన్: నమూనా ఆస్తులు, ఏ data save అవ్వదు'), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('video-badge-seed-1001')), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.byKey(const Key('video-badge-seed-1001')), findsOneWidget); // listing with a video shows ▶ వీడియో
     await openFirstListing(tester);
     expect(find.text('₹70 లక్షలు'), findsOneWidget);
     expect(find.text('₹14 లక్షలు ఎకరానికి'), findsOneWidget);

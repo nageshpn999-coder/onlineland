@@ -24,6 +24,8 @@ test.describe('listings page', () => {
     await page.goto('/te/properties');
     await expect(page.locator('#results-count')).toHaveText('9 ఆస్తులు');
     await expect(results(page).first()).toContainText('OL-1001');
+    await expect(results(page).first().getByTestId('video-badge')).toBeVisible();
+    await expect(page.getByTestId('video-badge')).toHaveCount(2);
     await expect(page.getByText('Pending listing (hidden)')).toHaveCount(0);
     await expect(page.getByText('అమ్ముడైన ప్లాట్')).toHaveCount(0);
     await page.screenshot({ path: `${SHOTS}/listings-desktop-te.png`, fullPage: true });

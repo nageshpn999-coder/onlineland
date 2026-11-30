@@ -36,6 +36,7 @@ export interface PublicProperty {
   photoCount: number;
   isFeatured: boolean;
   docsVerified: boolean;
+  hasVideo: boolean;
   createdAt: number;
 }
 

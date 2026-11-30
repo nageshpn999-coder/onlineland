@@ -176,6 +176,9 @@ await db.doc('counters/properties').set({ seq: 1010 });
   const ppath = 'properties/seed-1002/videos/walkthrough.jpg';
   await bucket.file(ppath).save(landscapePng(640, 360, 2), { contentType: 'image/jpeg', resumable: false });
   await db.doc('properties/seed-1002/media/v1').set({ type: 'video', storagePath: vpath, posterPath: ppath, durationSec: 75, order: 10, isCover: false, createdAt: at });
+  // The onPropertyMediaWritten function sets this in real projects; set it here too in case functions are not running.
+  await db.doc('properties/seed-1001').update({ hasVideo: true });
+  await db.doc('properties/seed-1002').update({ hasVideo: true });
 }
 
 // ---------- admin dashboard test data (Phase 7): staff, a dealer, payments, leads, visits ----------

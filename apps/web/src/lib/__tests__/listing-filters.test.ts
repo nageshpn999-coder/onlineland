@@ -11,7 +11,7 @@ function prop(o: Partial<PublicProperty>): PublicProperty {
     price: 100, priceBasis: 'total', total: 100, area: 1, areaUnit: 'acre',
     location: { district: 'narayanpet', mandal: 'makthal', village: '', lat: null, lng: null },
     facing: null, roadAccess: null, waterSource: null, rera: null, coverPath: null, photoCount: 0,
-    isFeatured: false, docsVerified: false, createdAt: 0, ...o,
+    isFeatured: false, docsVerified: false, hasVideo: false, createdAt: 0, ...o,
   };
 }
 

@@ -67,6 +67,7 @@ class FirebaseRepository implements Repository {
       status: (d['status'] ?? '') as String,
       isFeatured: d['isFeatured'] == true,
       docsVerified: d['docsVerified'] == true,
+      hasVideo: d['hasVideo'] == true,
       rejectReason: d['rejectReason'] as String?,
       ownerId: (d['ownerId'] ?? '') as String,
       saleMode: d['saleMode'] as String?,

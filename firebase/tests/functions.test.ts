@@ -466,6 +466,18 @@ describe('Phase 9: yearly plans, services, launch offer', () => {
   });
 });
 
+describe('onPropertyMediaWritten (video badge)', () => {
+  it('sets hasVideo when a video or YouTube link is added and clears it when removed', async () => {
+    const id = `vid-prop-${run}`;
+    await adminDb().doc(`properties/${id}`).set(storedListing('owner-vid', { status: 'approved', createdAt: Timestamp.now(), updatedAt: Timestamp.now() }));
+    await adminDb().doc(`properties/${id}/media/p1`).set({ type: 'photo', storagePath: 'x.jpg', order: 0, isCover: true, createdAt: Timestamp.now() });
+    await adminDb().doc(`properties/${id}/media/y1`).set({ type: 'youtube', storagePath: null, youtubeId: 'dQw4w9WgXcQ', order: 10, isCover: false, createdAt: Timestamp.now() });
+    expect(await waitFor(async () => ((await adminDb().doc(`properties/${id}`).get()).get('hasVideo') === true ? true : null))).toBe(true);
+    await adminDb().doc(`properties/${id}/media/y1`).delete();
+    expect(await waitFor(async () => ((await adminDb().doc(`properties/${id}`).get()).get('hasVideo') === false ? true : null))).toBe(true);
+  });
+});
+
 describe('deleteProperty', () => {
   it('admin deletes a listing with its media, private contact and stats; keeps leads', async () => {
     const id = `del-prop-${run}`;

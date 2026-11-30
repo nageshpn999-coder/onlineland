@@ -85,6 +85,8 @@ export interface Property<T = TimestampLike> {
   saleModeAt?: T | null;
   status: PropertyStatus;
   isFeatured: boolean;
+  /** Set by a Cloud Function when the listing has an uploaded video or YouTube link (cards show a ▶ badge). */
+  hasVideo?: boolean;
   featuredUntil: T | null;
   docsVerified: boolean;
   rejectReason: string | null;

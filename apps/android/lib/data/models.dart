@@ -47,6 +47,8 @@ class Property {
   final String status;
   final bool isFeatured;
   final bool docsVerified;
+  /// The listing has a video (set by the backend; list cards show a ▶ badge).
+  final bool hasVideo;
   final String? rejectReason;
   final String ownerId;
   final String? saleMode; // owners: self | assisted (Phase 9)
@@ -75,6 +77,7 @@ class Property {
     required this.status,
     this.isFeatured = false,
     this.docsVerified = false,
+    this.hasVideo = false,
     this.rejectReason,
     required this.ownerId,
     this.saleMode,
@@ -83,6 +86,8 @@ class Property {
 
   /// Total price (sale) or monthly rent; per-acre prices are multiplied by the area.
   num get total => priceBasis == 'per-unit' ? (price * area).round() : price;
+
+  bool get showsVideo => hasVideo || videos.isNotEmpty;
 
   String title(bool te) => te ? (titleTe.isNotEmpty ? titleTe : titleEn) : (titleEn.isNotEmpty ? titleEn : titleTe);
   String description(bool te) => te ? (descriptionTe.isNotEmpty ? descriptionTe : descriptionEn) : (descriptionEn.isNotEmpty ? descriptionEn : descriptionTe);

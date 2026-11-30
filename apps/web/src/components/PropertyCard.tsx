@@ -52,6 +52,12 @@ export function PropertyCard({
           <PropertyArt category={p.category} />
         )}
         <span className="absolute left-3 top-3 rounded-full bg-paper/95 px-2.5 py-0.5 text-xs font-semibold text-ink">{p.code}</span>
+        {p.hasVideo && (
+          <span data-testid="video-badge" className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/75 py-1 pl-1.5 pr-3 text-sm font-semibold text-white">
+            <svg aria-hidden viewBox="0 0 24 24" className="size-5"><circle cx="12" cy="12" r="11" fill="currentColor" /><path d="M10 8l6 4-6 4z" fill="#000" /></svg>
+            {t('video')}
+          </span>
+        )}
         <FavoriteButton
           className="absolute right-3 top-3 z-10"
           item={{

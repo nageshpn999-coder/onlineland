@@ -65,6 +65,7 @@ class S {
   String emptyMessage(String q) => _('నమస్తే OnlineLand, నాకు ఆస్తి కావాలి: $q', "Hello OnlineLand, I'm looking for a property: $q");
   String get forSale => _('అమ్మకానికి', 'For sale');
   String get forRent => _('అద్దెకు', 'For rent');
+  String get videoBadge => _('వీడియో', 'Video');
   String get perMonth => _('నెలకు', 'per month');
 
   // property page

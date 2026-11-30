@@ -55,6 +55,7 @@ export function toPublicProperty(doc: Doc): PublicProperty | null {
     photoCount: Number(d.photoCount) || 0,
     isFeatured: d.isFeatured === true && (!d.featuredUntil || millis(d.featuredUntil) > Date.now()),
     docsVerified: d.docsVerified === true,
+    hasVideo: d.hasVideo === true,
     createdAt: millis(d.createdAt),
   };
 }

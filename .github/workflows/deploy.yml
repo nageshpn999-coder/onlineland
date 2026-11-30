@@ -94,6 +94,10 @@ jobs:
           ONLY: ${{ inputs.only || 'firestore,storage,functions,hosting' }}
         run: npx firebase deploy --config firebase/firebase.json --project "$PROJECT" --only "$ONLY" --non-interactive --force
 
+      - name: Video badge flag for older listings (safe to repeat)
+        if: contains(inputs.only || 'firestore,storage,functions,hosting', 'functions')
+        run: node scripts/backfill-has-video.mjs --project "$PROJECT"
+
       - name: Remove key file
         if: always()
         run: rm -f "$RUNNER_TEMP/sa.json"

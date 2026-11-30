@@ -16,6 +16,7 @@
 import { FieldValue, type Transaction } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import * as functionsV1 from 'firebase-functions/v1';
 import { logger } from 'firebase-functions';
 import { applyRole, audit, auth, CALLABLE, db, isRole, ms, REGION, requireAdmin, requireId, requireSignedIn, ROLES, safeNotify, type Role } from './common';
@@ -228,4 +229,22 @@ export const deleteProperty = onCall(CALLABLE, async (req) => {
     before: { code: p.code ?? null, status: p.status ?? null, ownerId: p.ownerId ?? null }, after: null,
   });
   return { propertyId: id, deleted: true };
+});
+
+
+/** Keeps properties/{id}.hasVideo in step with its media, so list cards can show a ▶ badge without loading media. */
+export async function syncHasVideo(propertyId: string): Promise<boolean | null> {
+  const ref = db.doc(`properties/${propertyId}`);
+  const [prop, vids] = await Promise.all([
+    ref.get(),
+    ref.collection('media').where('type', 'in', ['video', 'youtube']).limit(1).get(),
+  ]);
+  if (!prop.exists) return null;
+  const has = !vids.empty;
+  if (prop.get('hasVideo') !== has) await ref.update({ hasVideo: has });
+  return has;
+}
+
+export const onPropertyMediaWritten = onDocumentWritten('properties/{propertyId}/media/{mediaId}', async (event) => {
+  await syncHasVideo(event.params.propertyId);
 });

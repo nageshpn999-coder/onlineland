@@ -285,7 +285,7 @@ class DemoRepository implements Repository {
       descriptionTe: p.descriptionTe, descriptionEn: p.descriptionEn, price: p.price, priceBasis: p.priceBasis, area: p.area,
       areaUnit: p.areaUnit, place: p.place, facing: p.facing, roadAccess: p.roadAccess, waterSource: p.waterSource,
       coverPath: p.coverPath, photos: p.photos, videos: p.videos, status: p.status, isFeatured: p.isFeatured,
-      docsVerified: p.docsVerified, rejectReason: p.rejectReason, ownerId: p.ownerId, saleMode: mode, createdAt: p.createdAt,
+      docsVerified: p.docsVerified, hasVideo: p.hasVideo, rejectReason: p.rejectReason, ownerId: p.ownerId, saleMode: mode, createdAt: p.createdAt,
     );
   }
 
