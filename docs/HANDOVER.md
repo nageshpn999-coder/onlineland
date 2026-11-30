@@ -141,7 +141,7 @@ Main Cloud Functions: `onUserCreated`, `becomeOwner`, `setUserRole`, `reviewProp
 
 ## 9. Open items
 
-- onlineland.in: DNS moved 26 Nov; confirm "Connected" in App Hosting, then add www.onlineland.in (replace the
+- onlineland.in: live on the new website since 1 Dec. Still to do: add www.onlineland.in (replace the
   www CNAME that still points to GitHub Pages) and confirm admin.onlineland.in.
 - Play Store: waiting for D-U-N-S; follow the "Launch-day checklist" in the Play Store listing doc and `docs/PLAY_STORE.md`.
 - Billing upgrade before 21 Feb 2027.

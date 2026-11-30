@@ -290,3 +290,5 @@ Approved for "everything that does not need the laptop".
 - Nagesh: buyers think a card is only a photo; the video shows only after opening the listing.
 - New `properties.hasVideo`, kept in step by the `onPropertyMediaWritten` function (video or YouTube media added/removed). `scripts/backfill-has-video.mjs` runs after each functions deploy for older listings.
 - App and website cards show a dark "▶ వీడియో / Video" pill at the bottom-left of the photo. Tests: functions, web e2e, app widget test.
+
+- 1 Dec 2026: onlineland.in is live on the new website (HTTPS, confirmed by Nagesh on his phone). Left: www.onlineland.in custom domain + www CNAME; confirm admin.onlineland.in.
