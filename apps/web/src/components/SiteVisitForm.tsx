@@ -55,7 +55,7 @@ export function SiteVisitForm({ propertyId }: { propertyId: string }) {
         if (next.name || next.phone || next.date) return;
         setStatus('sending');
         try {
-          await createSiteVisit({ propertyId, name, phone, date, slot, locale, refId });
+          await createSiteVisit({ propertyId, name, phone, date, slot, locale, refId, whatsappOptIn: data.get('whatsapp') === 'yes' });
           setStatus('sent');
         } catch (err) {
           console.error('[site visit]', err);
@@ -98,6 +98,10 @@ export function SiteVisitForm({ propertyId }: { propertyId: string }) {
           ))}
         </div>
       </fieldset>
+      <label className="flex items-start gap-2 text-sm text-ink sm:col-span-2">
+        <input type="checkbox" name="whatsapp" value="yes" className="mt-1 size-4 accent-[#1E7A3C]" data-testid="wa-optin" />
+        <span>{te('whatsappOptIn')}</span>
+      </label>
       {status === 'error' && (
         <p role="alert" className="text-sm text-red-700 sm:col-span-2">
           {te('error')}

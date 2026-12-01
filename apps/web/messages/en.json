@@ -208,7 +208,8 @@
     "invalidPhone": "Enter a valid 10-digit mobile number (starting with 6, 7, 8 or 9).",
     "error": "Couldn't send. Check your internet and try again, or message us on WhatsApp.",
     "privacy": "Only the OnlineLand team sees your number.",
-    "privacyDealer": "Your details go to {name} and the OnlineLand team."
+    "privacyDealer": "Your details go to {name} and the OnlineLand team.",
+    "whatsappOptIn": "Send me updates on WhatsApp (enquiry, visit reminder, new properties). Reply STOP any time to stop."
   },
   "visit": {
     "title": "Book a site visit",

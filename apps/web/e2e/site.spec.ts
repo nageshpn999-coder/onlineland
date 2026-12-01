@@ -109,6 +109,8 @@ test.describe('property page', () => {
     await expect(form.getByText('సరైన 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి', { exact: false })).toBeVisible();
     await form.getByLabel('మొబైల్ నంబర్').fill('+91 98765 43210');
     await form.getByLabel('సందేశం (ఐచ్ఛికం)').fill('Price negotiable?');
+    await expect(form.getByTestId('wa-optin')).not.toBeChecked();
+    await form.getByTestId('wa-optin').check();
     await form.getByRole('button', { name: 'Enquiry పంపండి' }).click();
     await expect(page.getByTestId('enquiry-sent')).toBeVisible();
 
@@ -116,7 +118,7 @@ test.describe('property page', () => {
       const snap = await db.collection('leads').where('propertyId', '==', 'seed-1002').where('channel', '==', 'form').get();
       return snap.docs.map((d) => d.data()).find((d) => d.name === 'E2E Tester');
     });
-    expect(lead).toMatchObject({ phone: '9876543210', stage: 'new', assignedAgentId: null, locale: 'te', message: 'Price negotiable?' });
+    expect(lead).toMatchObject({ phone: '9876543210', stage: 'new', assignedAgentId: null, locale: 'te', message: 'Price negotiable?', whatsappOptIn: true });
   });
 
   test('site visit booking saves a visit and a lead', async ({ page }) => {
@@ -135,6 +137,7 @@ test.describe('property page', () => {
     expect(visit).toMatchObject({ phone: '9123456780', slot: 'evening', status: 'requested', agentId: null });
     const lead = await db.doc(`leads/${visit.leadId}`).get();
     expect(lead.data()).toMatchObject({ channel: 'site-visit', propertyId: 'seed-1003' });
+    expect(lead.data()?.whatsappOptIn).toBeUndefined(); // not ticked → no consent
   });
 
   test('mobile layout with bottom contact bar', async ({ page }) => {

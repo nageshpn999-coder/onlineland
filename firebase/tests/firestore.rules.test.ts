@@ -206,6 +206,11 @@ describe('users', () => {
 
 describe('leads (enquiries)', () => {
   it('visitor sends an enquiry without login', () => assertSucceeds(setDoc(doc(visitor(), 'leads/n1'), newLead())));
+  it('enquiry may carry a ticked WhatsApp consent, never false or other values', async () => {
+    await assertSucceeds(setDoc(doc(visitor(), 'leads/wa1'), newLead({ whatsappOptIn: true })));
+    await assertFails(setDoc(doc(visitor(), 'leads/wa2'), newLead({ whatsappOptIn: false })));
+    await assertFails(setDoc(doc(visitor(), 'leads/wa3'), newLead({ whatsappOptIn: 'yes' })));
+  });
   it('WhatsApp click without phone number is allowed', () =>
     assertSucceeds(setDoc(doc(visitor(), 'leads/n1'), newLead({ channel: 'whatsapp', phone: null, name: null, message: null }))));
   it('form enquiry needs a valid 10-digit mobile', async () => {

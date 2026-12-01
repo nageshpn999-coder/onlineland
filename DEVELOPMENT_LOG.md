@@ -302,3 +302,4 @@ Approved for "everything that does not need the laptop".
 - Secrets WHATSAPP_TOKEN / WHATSAPP_APP_SECRET / WHATSAPP_VERIFY_TOKEN in Secret Manager, read at run time; deploy workflow creates placeholders and grants the functions access to these three only.
 - App: asks once after login (explicit yes/no), Profile switch. Admin: new WhatsApp page (settings, spend, test, log).
 - Setup steps and exact template texts: `docs/WHATSAPP.md`. Waiting for Nagesh: Meta business verification, a phone number, templates approval, token.
+- 1 Dec (Phase 10 part 2): no-app paths. Website enquiry / visit forms have an unticked "WhatsApp updates" box (lead.whatsappOptIn → waContacts consent → enquiry confirmation + visit reminder + weekly by number). Inbound chats ("Hi") get an interactive menu కొనాలి / అమ్మాలి / సేవలు, the next-step reply, an offer to subscribe to the weekly message, and one WhatsApp lead per number per day. Tests: rules + functions + web e2e.

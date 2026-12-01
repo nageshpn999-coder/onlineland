@@ -147,6 +147,8 @@ export interface Lead<T = TimestampLike> {
   commissionInr?: number | null;
   commissionStatus?: CommissionStatus | null;
   closedAt?: T | null;
+  /** Visitor ticked "WhatsApp updates" on the website form (Phase 10). */
+  whatsappOptIn?: boolean;
   createdAt: T;
   updatedAt?: T;
 }

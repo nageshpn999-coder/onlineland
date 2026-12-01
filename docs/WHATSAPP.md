@@ -10,17 +10,24 @@ directly (no BSP, no monthly fee — Meta charges per delivered message).
 | User says "yes" to WhatsApp updates (first time) | `ol_welcome` (buttons కొనాలి / అమ్మాలి) | Marketing | that user |
 | Every app notice: enquiry received, site visit tomorrow, listing approved/rejected/expired, payment approved/rejected, service quoted, plan renewal, ✓ badge, new dealer lead | `ol_update` ({{1}} title, {{2}} text) | Utility | that user |
 | Monday 10:00 IST, if listings were approved this week | `ol_weekly` ({{1}} count) | Marketing | opted-in users not marked "selling" |
-| User taps కొనాలి / అమ్మాలి | free text reply with the next step | Service (within 24 h) | that user |
-| User types a message | saved as a **lead** (channel whatsapp) for the team | — | — |
+| Website visitor ticks "WhatsApp లో updates పంపండి" on the enquiry / site-visit form | same `ol_update` (enquiry received, visit reminder) and `ol_weekly` — **no app needed** | Utility / Marketing | that number (`waContacts/{91…}`) |
+| Someone writes to our number first ("Hi", from a QR code, poster or a click-to-WhatsApp ad) | menu with buttons **కొనాలి / అమ్మాలి / సేవలు** (free-form, no template) + a **lead** for the team | Service (24 h window) | that number |
+| They tap కొనాలి / అమ్మాలి / సేవలు | the next step (properties link / how to post / services link); after కొనాలి: "ప్రతి వారం కొత్త ఆస్తులు పంపమంటారా? [అవును, పంపండి]" | Service | that number |
+| They type more the same day | added to the same lead (one WhatsApp lead per number per day), "మా టీమ్ కాల్ చేస్తుంది" | Service | that number |
 | User sends STOP / ఆపండి / వద్దు | WhatsApp turned off for them + confirmation | Service | that user |
 
 Rules that keep the number safe:
-- **Consent:** only users who tapped "అవును, పంపండి" (asked once after login; switch in Profile). Stored in
-  `users/{uid}.whatsapp.optIn`. Never pre-ticked.
+- **Consent:** only people who said yes — app users who tapped "అవును, పంపండి" (asked once after login; switch in
+  Profile; `users/{uid}.whatsapp.optIn`), website visitors who ticked the box (never pre-ticked), and chat contacts who
+  tapped "అవును, పంపండి" (`waContacts/{91XXXXXXXXXX}.optIn`). A user's own app choice wins. Replies to someone who
+  wrote to us first need no separate consent (24-hour service window).
 - Every template has the footer "ఆపాలంటే STOP అని పంపండి".
 - **Monthly cap** (admin → WhatsApp): sending stops for the month at the cap. Spend: `waUsage/{YYYY-MM}`.
 - Everything in/out is logged in `waMessages` (admin → WhatsApp → log).
 - Off by default. Without the token (or in the emulator) messages are logged as `dry-run` and nothing is sent.
+
+**Get people to write first:** print a QR code of `https://wa.me/91XXXXXXXXXX?text=Hi` (the new number) on posters,
+visiting cards and site boards, and use Meta "Click to WhatsApp" ads. Every chat becomes a lead with the menu.
 
 Code: `firebase/functions/src/whatsapp.ts` (send, consent, webhook, weekly), notices copied via
 `setNoticeHook` in `common.ts`, visit reminders + buyer enquiry notice in `revenue.ts`, admin page

@@ -15,6 +15,8 @@ export interface LeadInput {
   message?: string | null;
   /** Owner of the listing whose share link brought the visitor (?ref=), see lib/dealer-ref. */
   refId?: string | null;
+  /** Visitor ticked "WhatsApp updates" (Phase 10). Never pre-ticked. */
+  whatsappOptIn?: boolean;
 }
 
 export { MOBILE_RE, normalizeMobile } from './phone';
@@ -33,6 +35,7 @@ export async function createLead(input: LeadInput): Promise<string> {
     assignedAgentId: null,
     notes: null,
     refId: input.refId ?? null,
+    ...(input.whatsappOptIn && input.phone ? { whatsappOptIn: true } : {}),
     createdAt: serverTimestamp(),
   });
   return ref.id;
@@ -46,6 +49,7 @@ export interface SiteVisitInput {
   slot: 'morning' | 'afternoon' | 'evening';
   locale: Locale;
   refId?: string | null;
+  whatsappOptIn?: boolean;
 }
 
 /** Records the booking as a lead (so it reaches the CRM) and as a site visit linked to it. */
@@ -59,6 +63,7 @@ export async function createSiteVisit(input: SiteVisitInput): Promise<string> {
     phone: input.phone,
     message: `${input.date} ${input.slot}`,
     refId: input.refId ?? null,
+    whatsappOptIn: input.whatsappOptIn,
   });
   const ref = await addDoc(collection(db, 'siteVisits'), {
     propertyId: input.propertyId,

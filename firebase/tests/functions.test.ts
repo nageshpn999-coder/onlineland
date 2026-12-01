@@ -543,6 +543,47 @@ describe('WhatsApp follow-ups (Phase 10, dry-run in the emulator)', () => {
     expect((await fetch(`${url}?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=1`)).status).toBe(403);
   });
 
+  it('website visitor who ticked WhatsApp gets the enquiry confirmation without the app', async () => {
+    const ten = phone().slice(3);
+    await adminDb().doc(`properties/wa-web-${run}`).set(storedListing('owner-wa', { status: 'approved', code: 'OL-7777', createdAt: Timestamp.now(), updatedAt: Timestamp.now() }));
+    await adminDb().doc(`leads/wa-web-${run}`).set(newLead({ propertyId: `wa-web-${run}`, phone: ten, name: 'Ramu', whatsappOptIn: true, createdAt: Timestamp.now() }));
+    const msg = await waitFor(async () => (await adminDb().collection('waMessages').where('to', '==', `91${ten}`).where('type', '==', 'lead.received').get()).docs[0]?.data() ?? null);
+    expect(msg).toMatchObject({ template: 'ol_update', status: 'dry-run', userId: null });
+    expect(msg.params[1]).toContain('OL-7777');
+    expect((await adminDb().doc(`waContacts/91${ten}`).get()).data()).toMatchObject({ optIn: true, source: 'web', name: 'Ramu' });
+
+    // Without the tick: nothing on WhatsApp.
+    const other = phone().slice(3);
+    await adminDb().doc(`leads/wa-web2-${run}`).set(newLead({ propertyId: `wa-web-${run}`, phone: other, createdAt: Timestamp.now() }));
+    await new Promise((r) => setTimeout(r, 1500));
+    expect((await adminDb().collection('waMessages').where('to', '==', `91${other}`).get()).size).toBe(0);
+  });
+
+  it('someone who writes "Hi" first gets the menu, a lead is saved, and they can ask for weekly updates', async () => {
+    const wa = phone().slice(1);
+    const url = `http://127.0.0.1:5001/${PROJECT_ID}/asia-south1/whatsappWebhook`;
+    const post = (message: Record<string, unknown>) => fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ entry: [{ changes: [{ value: { contacts: [{ wa_id: wa, profile: { name: 'Lakshmi' } }], messages: [{ from: wa, ...message }] } }] }] }),
+    });
+    await post({ type: 'text', text: { body: 'Hi' } });
+    const out = async () => (await adminDb().collection('waMessages').where('to', '==', wa).get()).docs.map((d) => d.data());
+    expect((await out()).filter((m) => m.type === 'menu')).toHaveLength(1);
+    expect((await out()).find((m) => m.type === 'menu')!.params).toEqual(['కొనాలి', 'అమ్మాలి', 'సేవలు']);
+    await post({ type: 'interactive', interactive: { type: 'button_reply', button_reply: { id: 'BUY', title: 'కొనాలి' } } });
+    const lead = (await adminDb().collection('leads').where('phone', '==', wa.slice(2)).get()).docs.map((d) => d.data());
+    expect(lead).toHaveLength(1);
+    expect(lead[0]).toMatchObject({ channel: 'whatsapp', name: 'Lakshmi', userId: null });
+    expect(lead[0]!.message).toContain('కొనాలి');
+    expect((await out()).some((m) => m.type === 'menu' && m.params?.[0] === 'అవును, పంపండి')).toBe(true);
+    await post({ type: 'interactive', interactive: { type: 'button_reply', button_reply: { id: 'SUB', title: 'అవును, పంపండి' } } });
+    expect((await adminDb().doc(`waContacts/${wa}`).get()).data()).toMatchObject({ optIn: true, interest: 'buy', name: 'Lakshmi' });
+    // A second message the same day goes to the team, no second menu.
+    await post({ type: 'text', text: { body: 'బడ్జెట్ 20 లక్షలు' } });
+    expect((await out()).filter((m) => m.type === 'menu' && m.params?.[0] === 'కొనాలి')).toHaveLength(1);
+    expect((await adminDb().collection('leads').where('phone', '==', wa.slice(2)).get()).docs[0]!.get('message')).toContain('20 లక్షలు');
+  });
+
   it('weekly digest goes to opted-in buyers only, and admins can trigger it', async () => {
     await adminDb().doc(`properties/wa-new-${run}`).set(storedListing('owner-wa', { status: 'approved', createdAt: Timestamp.now(), updatedAt: Timestamp.now() }));
     const buyer = `wa-buyer-${run}`;

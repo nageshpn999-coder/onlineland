@@ -55,6 +55,7 @@ export function EnquiryForm({ propertyId }: { propertyId: string }) {
             name: String(data.get('name') ?? '').slice(0, 80),
             phone,
             message: String(data.get('message') ?? '').slice(0, 1000),
+            whatsappOptIn: data.get('whatsapp') === 'yes',
             refId,
           });
           setStatus('sent');
@@ -97,6 +98,10 @@ export function EnquiryForm({ propertyId }: { propertyId: string }) {
         </label>
         <textarea id={`${id}-message`} name="message" rows={3} maxLength={1000} className={`${inputClass} h-auto py-2`} />
       </div>
+      <label className="flex items-start gap-2 text-sm text-ink">
+        <input type="checkbox" name="whatsapp" value="yes" className="mt-1 size-4 accent-[#1E7A3C]" data-testid="wa-optin" />
+        <span>{t('whatsappOptIn')}</span>
+      </label>
       {status === 'error' && (
         <p role="alert" className="text-sm text-red-700">
           {t('error')}

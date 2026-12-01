@@ -6,6 +6,9 @@
  *  - Welcome (marketing template ol_welcome, buttons "కొనాలి" / "అమ్మాలి") once, when they opt in.
  *  - Every app notice (listing approved, payment approved, plan renewal, enquiry received, visit reminder…)
  *    is copied to WhatsApp with the utility template ol_update ({{1}} title, {{2}} text).
+ *  - Website visitors who tick "WhatsApp updates" on a form: consent per number (waContacts), same messages.
+ *  - Someone writes to our WhatsApp number first: menu with buttons (కొనాలి / అమ్మాలి / సేవలు), replies,
+ *    a lead for the team, and an offer to get the weekly message (free-form, inside the 24-hour window).
  *  - Weekly (Monday 10:00 IST): new listings of the week, marketing template ol_weekly ({{1}} count).
  *  - Monthly spend cap (settings/whatsapp.monthlyCapInr); every message is logged in waMessages.
  *
@@ -104,6 +107,26 @@ async function waNumber(uid: string): Promise<string | null> {
   return phone && /^\+91[6-9]\d{9}$/.test(phone) ? phone.slice(1) : null;
 }
 
+/** 10-digit or +91 / 91 mobile → 91XXXXXXXXXX, or null. */
+export function to91(phone: unknown): string | null {
+  const d = String(phone ?? '').replace(/\D/g, '').replace(/^0+/, '');
+  const ten = d.length === 12 && d.startsWith('91') ? d.slice(2) : d;
+  return /^[6-9]\d{9}$/.test(ten) ? `91${ten}` : null;
+}
+
+/**
+ * Someone without the app (website form or a WhatsApp chat): consent is kept per number in waContacts/{91XXXXXXXXXX}.
+ * A signed-in user's own choice (users.whatsapp.optIn) always wins over this.
+ */
+export async function setContactConsent(wa: string, optIn: boolean, extra: Record<string, unknown> = {}) {
+  await db.doc(`waContacts/${wa}`).set({
+    optIn, [optIn ? 'optInAt' : 'optOutAt']: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(), ...extra,
+  }, { merge: true });
+}
+
+/** A user id, or just a phone number (website visitors, WhatsApp contacts). */
+export type Target = string | { phone: string };
+
 const clean = (s: string, max = 900) => s.replace(/[\n\r\t]+/g, ' ').replace(/ {5,}/g, '    ').trim().slice(0, max) || '-';
 
 /**
@@ -111,15 +134,18 @@ const clean = (s: string, max = 900) => s.replace(/[\n\r\t]+/g, ' ').replace(/ {
  * Every attempt is logged in waMessages (admin can read it).
  */
 export async function sendTemplate(
-  uid: string,
+  target: Target,
   key: TemplateKey,
   params: string[],
   opts: { buttons?: string[]; type?: string } = {},
 ): Promise<SendResult> {
   const cfg = await loadWhatsapp();
   const t = TEMPLATES[key];
-  const user = (await db.doc(`users/${uid}`).get()).data();
-  const consent = user?.whatsapp?.optIn === true;
+  const uid = typeof target === 'string' ? target : null;
+  const to = uid ? await waNumber(uid) : to91(typeof target === 'string' ? null : target.phone);
+  const own = uid ? (await db.doc(`users/${uid}`).get()).get('whatsapp.optIn') : undefined;
+  const contact = to ? (await db.doc(`waContacts/${to}`).get()).get('optIn') : undefined;
+  const consent = own === true || (own !== false && contact === true);
   const log = (status: SendResult['status'], extra: Record<string, unknown>) =>
     db.collection('waMessages').add({
       direction: 'out', userId: uid, template: t.name, category: t.category, type: opts.type ?? key,
@@ -129,7 +155,6 @@ export async function sendTemplate(
   if (!consent) return { status: 'skipped', reason: 'no-consent' };
   if (!cfg.enabled) return { status: 'skipped', reason: 'disabled' };
   if (t.category === 'marketing' && !cfg.marketingEnabled) return { status: 'skipped', reason: 'marketing-off' };
-  const to = await waNumber(uid);
   if (!to) return { status: 'skipped', reason: 'no-phone' };
 
   const cost = t.category === 'marketing' ? cfg.marketingCostInr : cfg.utilityCostInr;
@@ -181,21 +206,31 @@ export async function sendTemplate(
   }
 }
 
-/** Free-form reply inside the 24-hour window after the user wrote to us (service message). */
-async function sendText(to: string, text: string, uid: string | null) {
+/**
+ * Free-form reply inside the 24-hour window after the person wrote to us (service message, no template).
+ * With `buttons` it is an interactive message with up to 3 reply buttons ({id, title ≤ 20 chars}).
+ */
+async function sendText(to: string, text: string, uid: string | null, buttons: { id: string; title: string }[] = []) {
   const cfg = await loadWhatsapp();
   const token = await readSecret('WHATSAPP_TOKEN');
-  const status = !cfg.enabled ? 'skipped' : !token || !cfg.phoneNumberId ? 'dry-run' : 'sent';
+  let status: 'sent' | 'dry-run' | 'skipped' | 'failed' = !cfg.enabled ? 'skipped' : !token || !cfg.phoneNumberId ? 'dry-run' : 'sent';
   if (status === 'sent') {
+    const payload = buttons.length
+      ? { type: 'interactive', interactive: { type: 'button', body: { text }, action: { buttons: buttons.slice(0, 3).map((b) => ({ type: 'reply', reply: b })) } } }
+      : { type: 'text', text: { body: text } };
     const res = await fetch(`https://graph.facebook.com/${GRAPH_VERSION}/${cfg.phoneNumberId}/messages`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'text', text: { body: text } }),
+      body: JSON.stringify({ messaging_product: 'whatsapp', to, ...payload }),
     }).catch(() => null);
-    if (!res?.ok) logger.warn('reply failed', { status: res?.status });
+    if (!res?.ok) {
+      status = 'failed';
+      logger.warn('reply failed', { status: res?.status });
+    }
   }
   await db.collection('waMessages').add({
-    direction: 'out', userId: uid, to, type: 'reply', category: 'service', text, status, createdAt: FieldValue.serverTimestamp(),
+    direction: 'out', userId: uid, to, type: buttons.length ? 'menu' : 'reply', category: 'service', text,
+    ...(buttons.length ? { params: buttons.map((b) => b.title) } : {}), status, createdAt: FieldValue.serverTimestamp(),
   });
 }
 
@@ -231,40 +266,95 @@ export const setWhatsappOptIn = onCall(CALLABLE, async (req) => {
 
 const STOP_WORDS = ['stop', 'ఆపండి', 'unsubscribe', 'వద్దు'];
 
+export const MENU = {
+  text: 'నమస్తే 🙏 OnlineLand కు స్వాగతం!\nతెలంగాణలో చెక్ చేసిన భూములు, ప్లాట్లు, ఇళ్లు.\n\nమీరు ఏమి చేయాలనుకుంటున్నారు?',
+  buttons: [
+    { id: 'BUY', title: 'కొనాలి' },
+    { id: 'SELL', title: 'అమ్మాలి' },
+    { id: 'SERVICES', title: 'సేవలు' },
+  ],
+};
+
 export const REPLIES = {
   buy: 'ధన్యవాదాలు 🙏 తెలంగాణలో చెక్ చేసిన భూములు, ప్లాట్లు, ఇళ్లు ఇక్కడ చూడండి: https://onlineland.in/te/properties\nమీకు ఏ ప్రాంతం, ఎంత బడ్జెట్ కావాలో ఇక్కడే రాయండి — మా టీమ్ కాల్ చేస్తుంది.',
-  sell: 'ధన్యవాదాలు 🙏 మీ భూమి/ఇల్లు అమ్మడానికి OnlineLand యాప్‌లో "అమ్మండి" నొక్కండి — మొదటి listing ఉచితం. ఫోటోలు, వీడియో పెడితే త్వరగా అమ్ముడవుతుంది.\nసహాయం కావాలంటే ఇక్కడే రాయండి.',
-  stop: 'సరే, ఇకపై OnlineLand నుండి WhatsApp మెసేజ్‌లు రావు. మళ్లీ కావాలంటే యాప్‌లో ప్రొఫైల్ → WhatsApp updates ఆన్ చేయండి.',
+  sell: 'ధన్యవాదాలు 🙏 మీ భూమి/ఇల్లు అమ్మడానికి OnlineLand యాప్‌లో "అమ్మండి" నొక్కండి — మొదటి listing ఉచితం. ఫోటోలు, వీడియో పెడితే త్వరగా అమ్ముడవుతుంది.\nలేదా ఊరు, విస్తీర్ణం, ధర ఇక్కడే రాయండి — మా టీమ్ కాల్ చేసి సహాయం చేస్తుంది.',
+  services: 'మా సేవలు: డ్రోన్ వీడియో, పత్రాల పరిశీలన, సర్వే, రిజిస్ట్రేషన్ సహాయం, లోన్ సహాయం.\nవివరాలు: https://onlineland.in/te/services\nఏ సేవ కావాలో ఇక్కడే రాయండి.',
+  subscribe: 'ప్రతి వారం కొత్త ఆస్తుల సమాచారం పంపమంటారా?',
+  subscribed: 'సరే ✅ ప్రతి సోమవారం కొత్త ఆస్తుల సమాచారం పంపుతాం. ఆపాలంటే STOP అని పంపండి.',
+  stop: 'సరే, ఇకపై OnlineLand నుండి WhatsApp మెసేజ్‌లు రావు. మళ్లీ కావాలంటే "Hi" అని పంపండి.',
+  noted: 'ధన్యవాదాలు 🙏 మీ మెసేజ్ అందింది. మా టీమ్ త్వరలో కాల్ చేస్తుంది.',
 } as const;
 
+type Kind = 'buy' | 'sell' | 'services' | 'subscribe' | 'stop' | 'text';
+
 /** Handles one parsed incoming message. Exported for tests. */
-export async function handleIncoming(from: string, kind: 'buy' | 'sell' | 'stop' | 'text', text: string) {
+export async function handleIncoming(from: string, kind: Kind, text: string, name: string | null = null) {
   const user = await auth.getUserByPhoneNumber(`+${from}`).catch(() => null);
   const uid = user?.uid ?? null;
+  const contactRef = db.doc(`waContacts/${from}`);
+  const contact = (await contactRef.get()).data() ?? {};
+  const lastMenu = (contact.lastMenuAt as Timestamp | undefined)?.toMillis() ?? 0;
   await db.collection('waMessages').add({
     direction: 'in', userId: uid, from, type: kind, text: text.slice(0, 1000), createdAt: FieldValue.serverTimestamp(),
   });
-  if (kind === 'text') {
-    // A person types to us: the 24-hour window is open; the team answers from the admin log / WhatsApp Manager.
-    await db.collection('leads').add({
-      propertyId: null, channel: 'whatsapp', name: user?.displayName ?? null, phone: from.slice(2), message: text.slice(0, 1000),
-      locale: 'te', userId: uid, stage: 'new', assignedAgentId: null, notes: 'WhatsApp reply', createdAt: FieldValue.serverTimestamp(),
-    });
+  await contactRef.set({ lastInboundAt: FieldValue.serverTimestamp(), ...(name ? { name } : {}), ...(uid ? { userId: uid } : {}) }, { merge: true });
+
+  if (kind === 'stop') {
+    await setContactConsent(from, false, { source: 'whatsapp' });
+    if (uid) await db.doc(`users/${uid}`).set({ whatsapp: { optIn: false, optOutAt: FieldValue.serverTimestamp(), source: 'whatsapp' } }, { merge: true });
+    await sendText(from, REPLIES.stop, uid);
     return;
   }
-  if (uid) {
-    await db.doc(`users/${uid}`).set(kind === 'stop'
-      ? { whatsapp: { optIn: false, optOutAt: FieldValue.serverTimestamp(), source: 'whatsapp' } }
-      : { whatsapp: { interest: kind, interestAt: FieldValue.serverTimestamp() } }, { merge: true });
+  if (kind === 'subscribe') {
+    await setContactConsent(from, true, { source: 'whatsapp' });
+    if (uid) await db.doc(`users/${uid}`).set({ whatsapp: { optIn: true, optInAt: FieldValue.serverTimestamp(), source: 'whatsapp' } }, { merge: true });
+    await sendText(from, REPLIES.subscribed, uid);
+    return;
   }
+  if (kind === 'text') {
+    // New chat (or quiet for a day): show the menu. Otherwise the message is for the team.
+    if (Date.now() - lastMenu > DAY_MS) {
+      await contactRef.set({ lastMenuAt: FieldValue.serverTimestamp() }, { merge: true });
+      await sendText(from, MENU.text, uid, MENU.buttons);
+    } else {
+      await sendText(from, REPLIES.noted, uid);
+    }
+    await saveChatLead(from, uid, name, text);
+    return;
+  }
+  // Button: కొనాలి / అమ్మాలి / సేవలు
+  const interest = kind === 'services' ? 'services' : kind;
+  await contactRef.set({ interest, interestAt: FieldValue.serverTimestamp() }, { merge: true });
+  if (uid) await db.doc(`users/${uid}`).set({ whatsapp: { interest, interestAt: FieldValue.serverTimestamp() } }, { merge: true });
   await sendText(from, REPLIES[kind], uid);
+  await saveChatLead(from, uid, name, `WhatsApp: ${({ buy: 'కొనాలి', sell: 'అమ్మాలి', services: 'సేవలు' } as const)[kind]}`);
+  if (kind === 'buy' && contact.optIn !== true && contact.optIn !== false) {
+    await sendText(from, REPLIES.subscribe, uid, [{ id: 'SUB', title: 'అవును, పంపండి' }]);
+  }
+}
+
+/** One open WhatsApp lead per number per day (later messages are added to it). */
+async function saveChatLead(from: string, uid: string | null, name: string | null, text: string) {
+  const since = Timestamp.fromMillis(Date.now() - DAY_MS);
+  const open = await db.collection('leads').where('phone', '==', from.slice(2)).where('channel', '==', 'whatsapp')
+    .where('createdAt', '>=', since).limit(1).get();
+  if (!open.empty) {
+    const prev = String(open.docs[0]!.get('message') ?? '');
+    await open.docs[0]!.ref.update({ message: `${prev}\n${text}`.slice(-1000), updatedAt: FieldValue.serverTimestamp() });
+    return;
+  }
+  await db.collection('leads').add({
+    propertyId: null, channel: 'whatsapp', name, phone: from.slice(2), message: text.slice(0, 1000),
+    locale: 'te', userId: uid, stage: 'new', assignedAgentId: null, notes: 'WhatsApp chat', refId: null,
+    createdAt: FieldValue.serverTimestamp(),
+  });
 }
 
 export function classify(m: { type?: string; text?: { body?: string }; button?: { payload?: string; text?: string }; interactive?: { button_reply?: { id?: string; title?: string } } }) {
   const payload = (m.button?.payload ?? m.interactive?.button_reply?.id ?? '').toUpperCase();
   const text = m.text?.body ?? m.button?.text ?? m.interactive?.button_reply?.title ?? '';
-  if (payload === 'BUY') return { kind: 'buy' as const, text };
-  if (payload === 'SELL') return { kind: 'sell' as const, text };
+  const byPayload: Record<string, Kind> = { BUY: 'buy', SELL: 'sell', SERVICES: 'services', SUB: 'subscribe' };
+  if (byPayload[payload]) return { kind: byPayload[payload]!, text };
   if (STOP_WORDS.includes(text.trim().toLowerCase())) return { kind: 'stop' as const, text };
   return { kind: 'text' as const, text };
 }
@@ -293,14 +383,15 @@ export const whatsappWebhook = onRequest(async (req, res) => {
       return;
     }
   }
-  type Value = { messages?: { from: string }[]; statuses?: { id: string; status: string; errors?: { title?: string }[] }[] };
+  type Value = { contacts?: { wa_id?: string; profile?: { name?: string } }[]; messages?: { from: string }[]; statuses?: { id: string; status: string; errors?: { title?: string }[] }[] };
   const entries = (req.body?.entry ?? []) as { changes?: { value?: Value }[] }[];
   try {
     for (const e of entries) {
       for (const c of e.changes ?? []) {
         for (const m of c.value?.messages ?? []) {
           const { kind, text } = classify(m as Parameters<typeof classify>[0]);
-          await handleIncoming(m.from, kind, text);
+          const name = c.value?.contacts?.find((x) => x.wa_id === m.from)?.profile?.name ?? null;
+          await handleIncoming(m.from, kind, text, name ? name.slice(0, 80) : null);
         }
         for (const s of c.value?.statuses ?? []) {
           const hit = await db.collection('waMessages').where('wamid', '==', s.id).limit(1).get();
@@ -325,10 +416,23 @@ export async function weeklyDigest(nowMs = Date.now()) {
   const count = fresh.data().count;
   if (count === 0) return { sent: 0, reason: 'no-new-listings' };
   const users = await db.collection('users').where('whatsapp.optIn', '==', true).get();
-  let sent = 0;
+  const contacts = await db.collection('waContacts').where('optIn', '==', true).get();
+  const targets: Target[] = [];
+  const seen = new Set<string>();
   for (const u of users.docs) {
     if (u.get('whatsapp.interest') === 'sell') continue;
-    const r = await sendTemplate(u.id, 'weekly', [String(count)]);
+    const n = await waNumber(u.id);
+    if (n) seen.add(n);
+    targets.push(u.id);
+  }
+  for (const c of contacts.docs) {
+    if (seen.has(c.id) || c.get('interest') === 'sell' || c.get('userId')) continue;
+    seen.add(c.id);
+    targets.push({ phone: c.id });
+  }
+  let sent = 0;
+  for (const target of targets) {
+    const r = await sendTemplate(target, 'weekly', [String(count)]);
     if (r.status === 'sent' || r.status === 'dry-run') sent++;
     if (r.reason === 'monthly-cap') break;
   }

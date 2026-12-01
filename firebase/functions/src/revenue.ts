@@ -16,6 +16,7 @@ import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { logger } from 'firebase-functions';
 import { applyRole, audit, auth, CALLABLE, db, DAY_MS, ms, requireAdmin, requireId, requireSignedIn, safeNotify } from './common';
+import { sendTemplate, setContactConsent, to91 } from './whatsapp';
 import { loadConfig } from './config';
 import { isPlanId, YEAR_DAYS, type PlanConfig, type PlanId } from './plans';
 
@@ -253,15 +254,19 @@ export const onLeadCreated = onDocumentCreated('leads/{leadId}', async (event) =
   if (propertyId) {
     await db.doc(`propertyStats/${propertyId}`).set({ leads: FieldValue.increment(1) }, { merge: true });
   }
-  // The buyer who asked (signed in): confirm we got it — app notice, and WhatsApp if they agreed (Phase 10).
-  if (typeof lead.userId === 'string' && propertyId && lead.notes !== 'WhatsApp reply') {
+  // The person who asked: confirm we got it — app notice, and WhatsApp if they agreed (Phase 10).
+  const wa = lead.whatsappOptIn === true ? to91(lead.phone) : null;
+  if (wa) await setContactConsent(wa, true, { source: 'web', ...(typeof lead.name === 'string' ? { name: lead.name } : {}) });
+  if (propertyId && lead.channel !== 'whatsapp') {
     const code = (await db.doc(`properties/${propertyId}`).get()).get('code') ?? '';
-    await safeNotify(lead.userId, {
+    const notice = {
       type: 'lead.received',
       title: 'మీ enquiry అందింది ✅',
       body: `${code} గురించి మా టీమ్ త్వరలో మీకు కాల్ చేస్తుంది.`.trim(),
       data: { leadId: event.params.leadId, propertyId },
-    });
+    };
+    if (typeof lead.userId === 'string') await safeNotify(lead.userId, notice);
+    else if (wa) await sendTemplate({ phone: wa }, 'update', [notice.title, notice.body], { type: notice.type });
   }
   const refId = typeof lead.refId === 'string' ? lead.refId : null;
   if (!refId || !propertyId) return;
@@ -342,14 +347,17 @@ export async function maintenance(nowMs = Date.now()) {
   const SLOT_TE: Record<string, string> = { morning: 'ఉదయం', afternoon: 'మధ్యాహ్నం', evening: 'సాయంత్రం' };
   for (const v of visits.docs) {
     const uid = v.get('userId');
-    if (typeof uid !== 'string' || v.get('remindedAt')) continue;
+    if (v.get('remindedAt')) continue;
     const code = (await db.doc(`properties/${v.get('propertyId')}`).get()).get('code') ?? '';
-    await safeNotify(uid, {
+    const notice = {
       type: 'visit.reminder',
       title: 'రేపు మీ సైట్ విజిట్ 📍',
       body: `${code} — రేపు ${SLOT_TE[v.get('slot')] ?? ''}. మా టీమ్ ముందుగా కాల్ చేసి లొకేషన్ పంపుతుంది.`.replace(/^ — /, ''),
       data: { visitId: v.id, propertyId: String(v.get('propertyId') ?? '') },
-    });
+    };
+    if (typeof uid === 'string') await safeNotify(uid, notice);
+    else if (to91(v.get('phone'))) await sendTemplate({ phone: to91(v.get('phone'))! }, 'update', [notice.title, notice.body], { type: notice.type });
+    else continue;
     await v.ref.update({ remindedAt: FieldValue.serverTimestamp() });
     visitReminders++;
   }

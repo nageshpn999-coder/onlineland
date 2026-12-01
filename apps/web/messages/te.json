@@ -208,7 +208,8 @@
     "invalidPhone": "సరైన 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి (6, 7, 8 లేదా 9 తో మొదలయ్యేది).",
     "error": "పంపడం కుదరలేదు. Internet చెక్ చేసి మళ్ళీ ప్రయత్నించండి, లేదా WhatsApp చేయండి.",
     "privacy": "మీ నంబర్ OnlineLand team కి మాత్రమే కనిపిస్తుంది.",
-    "privacyDealer": "మీ వివరాలు {name} కు మరియు OnlineLand team కు వెళ్తాయి."
+    "privacyDealer": "మీ వివరాలు {name} కు మరియు OnlineLand team కు వెళ్తాయి.",
+    "whatsappOptIn": "WhatsApp లో updates పంపండి (enquiry, విజిట్ గుర్తు, కొత్త ఆస్తులు). STOP అని పంపి ఎప్పుడైనా ఆపవచ్చు."
   },
   "visit": {
     "title": "సైట్ విజిట్ బుక్ చేయండి",

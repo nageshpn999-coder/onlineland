@@ -201,7 +201,8 @@ service cloud.firestore {
 
     match /leads/{leadId} {
       allow create: if request.resource.data.keys().hasOnly(['propertyId', 'channel', 'name', 'phone', 'message', 'locale',
-             'userId', 'stage', 'assignedAgentId', 'notes', 'refId', 'createdAt'])
+             'userId', 'stage', 'assignedAgentId', 'notes', 'refId', 'whatsappOptIn', 'createdAt'])
+        && request.resource.data.get('whatsappOptIn', true) == true
         && validRef(request.resource.data)
         && request.resource.data.keys().hasAll(['propertyId', 'channel', 'name', 'phone', 'message', 'locale',
              'userId', 'stage', 'assignedAgentId', 'notes', 'createdAt'])
@@ -372,6 +373,10 @@ service cloud.firestore {
     }
     // WhatsApp (Phase 10): message log and monthly spend, written only by Cloud Functions.
     match /waMessages/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /waContacts/{phone} {
       allow read: if isAdmin();
       allow write: if false;
     }
