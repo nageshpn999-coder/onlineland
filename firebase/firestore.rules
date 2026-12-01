@@ -370,6 +370,15 @@ service cloud.firestore {
       allow read: if isAdmin() || (signedIn() && resource.data.dealerId == uid());
       allow write: if false;
     }
+    // WhatsApp (Phase 10): message log and monthly spend, written only by Cloud Functions.
+    match /waMessages/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /waUsage/{month} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
     match /notifications/{id} {
       allow read: if isAdmin();
       allow write: if false;

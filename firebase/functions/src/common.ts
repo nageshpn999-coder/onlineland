@@ -103,6 +103,14 @@ export async function notifyUser(userId: string, n: Notice): Promise<void> {
   }));
 }
 
-export function safeNotify(userId: string, n: Notice): Promise<void> {
-  return notifyUser(userId, n).catch((err) => logger.warn('notification failed', { userId, type: n.type, err: String(err) }));
+type NoticeHook = (userId: string, n: Notice) => Promise<unknown>;
+let noticeHook: NoticeHook | null = null;
+/** Lets another module (WhatsApp, Phase 10) copy every notice to its channel without a circular import. */
+export function setNoticeHook(h: NoticeHook | null) {
+  noticeHook = h;
+}
+
+export async function safeNotify(userId: string, n: Notice): Promise<void> {
+  await notifyUser(userId, n).catch((err) => logger.warn('notification failed', { userId, type: n.type, err: String(err) }));
+  if (noticeHook) await noticeHook(userId, n).catch((err) => logger.warn('notice hook failed', { userId, type: n.type, err: String(err) }));
 }

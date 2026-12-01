@@ -79,6 +79,10 @@ abstract class Repository {
   /// Counts a view / share for the owner's stats. Never throws.
   Future<void> track(String propertyId, String type);
 
+  /// WhatsApp updates (Phase 10): null = not asked yet.
+  Future<bool?> whatsappOptIn();
+  Future<void> setWhatsappOptIn(bool optIn);
+
   // ---- favorites sync + notifications (no-ops in demo) ----
   Future<void> syncFavorite(String propertyId, bool saved);
   Future<void> registerDevice(String token);

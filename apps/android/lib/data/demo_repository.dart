@@ -298,6 +298,12 @@ class DemoRepository implements Repository {
   @override
   Future<void> registerDevice(String token) async {}
 
+  bool? _whatsapp;
+  @override
+  Future<bool?> whatsappOptIn() async => _user == null ? null : _whatsapp;
+  @override
+  Future<void> setWhatsappOptIn(bool optIn) async => _whatsapp = optIn;
+
   static List<Property> _seed(DateTime now) {
     DateTime ago(int d) => now.subtract(Duration(days: d));
     Property p(String n, String cat, String purpose, String te, String en, num price, String basis, num area, String unit, Place place, int age,

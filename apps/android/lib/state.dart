@@ -161,6 +161,11 @@ final myServiceRequestsProvider = FutureProvider<List<ServiceRequestInfo>>((ref)
   return ref.watch(repositoryProvider).myServiceRequests();
 });
 
+final whatsappOptInProvider = FutureProvider<bool?>((ref) {
+  ref.watch(authProvider);
+  return ref.watch(repositoryProvider).whatsappOptIn();
+});
+
 final listingStatsProvider = FutureProvider.family<ListingStats, String>((ref, id) => ref.watch(repositoryProvider).listingStats(id));
 
 /// Refresh everything that a payment or plan change affects.

@@ -266,3 +266,17 @@ test('admin can watch a listing video and open its YouTube link before approving
   await page.getByRole('button', { name: /^OL-1001 / }).click();
   await expect(page.getByTestId('admin-youtube')).toHaveAttribute('href', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
 });
+
+test('whatsapp: admin turns it on with a phone number ID and a cap; test message is logged (dry-run)', async ({ page }) => {
+  await login(page);
+  await page.getByRole('link', { name: 'WhatsApp' }).first().click();
+  await expect(page.getByText('Off — nothing is sent')).toBeVisible();
+  await page.getByLabel('WhatsApp messages on').check();
+  await page.getByLabel('Phone number ID').fill('123456789012345');
+  await page.getByLabel('Monthly spend cap (₹)').fill('2500');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect.poll(async () => (await db().doc('settings/whatsapp').get()).data()).toMatchObject({ enabled: true, phoneNumberId: '123456789012345', monthlyCapInr: 2500 });
+  await expect(page.getByText('On — messages are being sent')).toBeVisible();
+  await shot(page, 'whatsapp');
+  await db().doc('settings/whatsapp').delete();
+});

@@ -66,6 +66,19 @@ jobs:
           gcloud projects add-iam-policy-binding "$PROJECT" --quiet --condition=None \
             --member="serviceAccount:service-$NUM@gcp-sa-firebasestorage.iam.gserviceaccount.com" \
             --role="roles/firebaserules.firestoreServiceAgent" --format=none && echo "Storage → Firestore access granted"
+          # WhatsApp (Phase 10): secrets the functions read at run time. Placeholders are created once; the owner
+          # adds the real values in Secret Manager (never in code or chat). Functions may read only these.
+          gcloud services enable secretmanager.googleapis.com --project "$PROJECT" --quiet
+          for S in WHATSAPP_TOKEN WHATSAPP_APP_SECRET; do
+            gcloud secrets describe "$S" --project "$PROJECT" >/dev/null 2>&1 || printf 'unset' | gcloud secrets create "$S" --project "$PROJECT" --replication-policy=automatic --data-file=- --quiet
+          done
+          gcloud secrets describe WHATSAPP_VERIFY_TOKEN --project "$PROJECT" >/dev/null 2>&1 || openssl rand -hex 16 | tr -d '\n' | gcloud secrets create WHATSAPP_VERIFY_TOKEN --project "$PROJECT" --replication-policy=automatic --data-file=- --quiet
+          for S in WHATSAPP_TOKEN WHATSAPP_APP_SECRET WHATSAPP_VERIFY_TOKEN; do
+            gcloud secrets add-iam-policy-binding "$S" --project "$PROJECT" --quiet \
+              --member="serviceAccount:$NUM-compute@developer.gserviceaccount.com" \
+              --role="roles/secretmanager.secretAccessor" --format=none
+          done
+          echo "Functions may read the three WhatsApp secrets (and nothing else in Secret Manager)"
           gcloud auth revoke --all --quiet || true
 
       - name: Build the admin dashboard with this project's web config

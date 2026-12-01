@@ -546,6 +546,23 @@ class FirebaseRepository implements Repository {
   }
 
   @override
+  Future<bool?> whatsappOptIn() async {
+    final user = _auth.currentUser;
+    if (user == null) return null;
+    final v = (await _db.doc('users/${user.uid}').get()).data()?['whatsapp'];
+    return v is Map && v['optIn'] is bool ? v['optIn'] as bool : null;
+  }
+
+  @override
+  Future<void> setWhatsappOptIn(bool optIn) async {
+    try {
+      await _functions.httpsCallable('setWhatsappOptIn').call({'optIn': optIn});
+    } on FirebaseFunctionsException catch (e) {
+      throw RepoException(e.code, e.message ?? e.code);
+    }
+  }
+
+  @override
   Future<void> registerDevice(String token) async {
     final user = _auth.currentUser;
     if (user == null || token.isEmpty || token.length > 400) return;

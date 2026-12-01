@@ -69,6 +69,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
     try {
       await ref.read(repositoryProvider).verifyOtp(_verificationId!, _otp.text.trim());
+      if (mounted) await askWhatsapp(context, ref);
       if (mounted) context.pop(true);
     } on RepoException catch (e) {
       setState(() => _error = e.code == 'invalid-verification-code' || e.code == 'invalid-code' ? s.wrongOtp : s.otpError);
@@ -126,4 +127,37 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ]),
     );
   }
+}
+
+
+/// Phase 10: asks once (after login) whether the user wants WhatsApp updates. Explicit yes/no, never pre-ticked.
+Future<void> askWhatsapp(BuildContext context, WidgetRef ref) async {
+  final repo = ref.read(repositoryProvider);
+  bool? current;
+  try {
+    current = await repo.whatsappOptIn();
+  } catch (_) {
+    return;
+  }
+  if (current != null || !context.mounted) return;
+  final s = ref.read(stringsProvider);
+  final yes = await showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (c) => AlertDialog(
+      key: const Key('wa-ask'),
+      icon: const Icon(Icons.chat, color: Color(0xFF1E7A3C), size: 36),
+      title: Text(s.waAskTitle),
+      content: Text(s.waAskBody),
+      actions: [
+        TextButton(key: const Key('wa-no'), onPressed: () => Navigator.pop(c, false), child: Text(s.waNo)),
+        FilledButton(key: const Key('wa-yes'), onPressed: () => Navigator.pop(c, true), child: Text(s.waYes)),
+      ],
+    ),
+  );
+  if (yes == null) return;
+  try {
+    await repo.setWhatsappOptIn(yes);
+    ref.invalidate(whatsappOptInProvider);
+  } catch (_) {}
 }

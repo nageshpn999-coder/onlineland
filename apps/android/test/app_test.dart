@@ -121,7 +121,7 @@ void main() {
   });
 
   testWidgets('login with OTP, become owner, form needs a photo', (tester) async {
-    await pumpApp(tester);
+    final repo = await pumpApp(tester);
     await tapTab(tester, 3);
     await tester.tap(find.byKey(const Key('sell-login')));
     await tester.pumpAndSettle();
@@ -135,6 +135,12 @@ void main() {
     await tester.enterText(find.byKey(const Key('login-otp')), '123456');
     await tester.tap(find.byKey(const Key('login-verify')));
     await tester.pumpAndSettle();
+    // Phase 10: asked once about WhatsApp updates, with a clear yes / no.
+    expect(find.byKey(const Key('wa-ask')), findsOneWidget);
+    expect(find.text('WhatsApp లో updates పంపమంటారా?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('wa-yes')));
+    await tester.pumpAndSettle();
+    expect(await repo.whatsappOptIn(), isTrue);
 
     expect(find.byKey(const Key('become-owner')), findsOneWidget);
     await tester.tap(find.byKey(const Key('become-owner')));
@@ -164,6 +170,10 @@ void main() {
     await tester.enterText(find.byKey(const Key('login-otp')), '123456');
     await tester.tap(find.byKey(const Key('login-verify')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('wa-no')));
+    await tester.pumpAndSettle();
+    expect(await repo.whatsappOptIn(), isFalse);
+    expect(tester.widget<SwitchListTile>(find.byKey(const Key('wa-switch'))).value, isFalse);
 
     await tester.tap(find.byKey(const Key('open-plan')));
     await tester.pumpAndSettle();

@@ -66,6 +66,14 @@ class S {
   String get forSale => _('అమ్మకానికి', 'For sale');
   String get forRent => _('అద్దెకు', 'For rent');
   String get videoBadge => _('వీడియో', 'Video');
+  String get waAskTitle => _('WhatsApp లో updates పంపమంటారా?', 'Get updates on WhatsApp?');
+  String get waAskBody => _(
+      'మీ enquiry, సైట్ విజిట్, ప్రాపర్టీ ఆమోదం, కొత్త ఆస్తుల సమాచారం మీ WhatsApp కి పంపుతాం. ఎప్పుడైనా STOP అని పంపి ఆపవచ్చు.',
+      'We will send your enquiry, site visit, listing approval and new-property updates to your WhatsApp. Reply STOP any time to stop.');
+  String get waYes => _('అవును, పంపండి', 'Yes, send');
+  String get waNo => _('వద్దు', 'No thanks');
+  String get waSwitch => _('WhatsApp updates', 'WhatsApp updates');
+  String get waSwitchSub => _('enquiry, విజిట్, కొత్త ఆస్తుల సమాచారం', 'Enquiries, visits, new properties');
   String get perMonth => _('నెలకు', 'per month');
 
   // property page

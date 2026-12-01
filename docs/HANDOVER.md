@@ -110,6 +110,7 @@ Normal flow: work on `develop` → CI green → check on dev (deploy-dev, androi
 | Firebase web/Android config | Read at build time (`firebase apps:sdkconfig`, `FIREBASE_WEBAPP_CONFIG` on App Hosting) — public by design |
 | Website server access to Firestore | App Hosting's own Google identity (ADC), no key |
 | UPI ID | Firestore `settings/pricing`, edited in admin |
+| WhatsApp token, app secret, webhook verify token | Secret Manager `WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` (see docs/WHATSAPP.md) |
 
 If the upload key is ever lost, Play App Signing lets you request an upload-key reset from Play Console support.
 
@@ -121,6 +122,8 @@ If the upload key is ever lost, Play App Signing lets you request an upload-key 
 Types: `packages/shared/src/models.ts`. Rules: `firebase/firestore.rules` (default deny; status, role and money fields
 are written only by functions). Listing lifecycle: draft → pending → approved / rejected → sold / rented / expired.
 Drafts older than a day are cleaned by `dailyMaintenance`.
+
+WhatsApp follow-ups (Phase 10): see `docs/WHATSAPP.md`; collections `waMessages`, `waUsage`; `users.whatsapp.optIn`.
 
 Main Cloud Functions: `onUserCreated`, `becomeOwner`, `setUserRole`, `reviewProperty`, `reviewPayment`,
 `setVerified`, `useFeaturedSlot`, `trackEvent`, `onLeadCreated`, `onServiceRequestCreated`, `quoteService`,

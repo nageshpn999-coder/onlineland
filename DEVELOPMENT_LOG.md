@@ -292,3 +292,13 @@ Approved for "everything that does not need the laptop".
 - App and website cards show a dark "▶ వీడియో / Video" pill at the bottom-left of the photo. Tests: functions, web e2e, app widget test.
 
 - 1 Dec 2026: onlineland.in is live on the new website (HTTPS, confirmed by Nagesh on his phone). Left: www.onlineland.in custom domain + www CNAME; confirm admin.onlineland.in.
+
+## Phase 10 — WhatsApp follow-ups ✅ code (1 Dec 2026, approved "Approved - phase 10")
+- Goal (Nagesh): after download, buyers/sellers get a WhatsApp message (కొనాలి / అమ్మాలి) and follow-ups.
+- WhatsApp Business Platform Cloud API, direct with Meta (no BSP). `firebase/functions/src/whatsapp.ts`:
+  consent callable `setWhatsappOptIn` (welcome `ol_welcome` with BUY/SELL buttons, once), every app notice copied as `ol_update` (utility) via `setNoticeHook`, weekly `ol_weekly` (Mon 10:00 IST), webhook `whatsappWebhook` (button → interest + reply, typed text → lead, STOP → opt-out, delivery statuses), admin `runWhatsapp` (test / weekly).
+- New notices: buyer "enquiry received" (onLeadCreated), "site visit tomorrow" (daily maintenance).
+- Monthly ₹ cap (`waUsage/{month}`), log `waMessages`; off by default; dry-run without a token.
+- Secrets WHATSAPP_TOKEN / WHATSAPP_APP_SECRET / WHATSAPP_VERIFY_TOKEN in Secret Manager, read at run time; deploy workflow creates placeholders and grants the functions access to these three only.
+- App: asks once after login (explicit yes/no), Profile switch. Admin: new WhatsApp page (settings, spend, test, log).
+- Setup steps and exact template texts: `docs/WHATSAPP.md`. Waiting for Nagesh: Meta business verification, a phone number, templates approval, token.

@@ -466,6 +466,101 @@ describe('Phase 9: yearly plans, services, launch offer', () => {
   });
 });
 
+describe('WhatsApp follow-ups (Phase 10, dry-run in the emulator)', () => {
+  const phone = () => `+919${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
+  const waFor = async (uid: string, type: string) =>
+    (await adminDb().collection('waMessages').where('userId', '==', uid).where('type', '==', type).get()).docs.map((d) => d.data());
+  beforeAll(async () => {
+    await adminDb().doc('settings/whatsapp').set({ enabled: true, monthlyCapInr: 3000, marketingEnabled: true, weeklyDigest: true });
+  });
+  afterAll(async () => {
+    await adminDb().doc('settings/whatsapp').delete();
+  });
+
+  it('nothing goes to WhatsApp without consent; opting in sends the welcome once', async () => {
+    const uid = `wa-user-${run}`;
+    await createAccount(uid, phone());
+    await adminDb().doc(`leads/wa-lead0-${run}`).set(newLead({ propertyId: 'seed-x', userId: uid, createdAt: Timestamp.now() }));
+    await waitFor(async () => (await adminDb().collection('notifications').where('userId', '==', uid).where('type', '==', 'lead.received').get()).size || null);
+    expect(await waFor(uid, 'lead.received')).toHaveLength(0);
+
+    await signInAs(uid);
+    const res = await httpsCallable(functions, 'setWhatsappOptIn')({ optIn: true });
+    expect(res.data).toEqual({ optIn: true, welcome: 'dry-run' });
+    const welcome = await waFor(uid, 'welcome');
+    expect(welcome).toHaveLength(1);
+    expect(welcome[0]).toMatchObject({ template: 'ol_welcome', category: 'marketing', status: 'dry-run', reason: 'no-token' });
+    expect((await adminDb().doc(`users/${uid}`).get()).get('whatsapp.optIn')).toBe(true);
+    await httpsCallable(functions, 'setWhatsappOptIn')({ optIn: true });
+    expect(await waFor(uid, 'welcome')).toHaveLength(1);
+
+    // An app notice is now copied to WhatsApp with the utility template.
+    await adminDb().doc(`leads/wa-lead1-${run}`).set(newLead({ propertyId: 'seed-x', userId: uid, createdAt: Timestamp.now() }));
+    const copy = await waitFor(async () => (await waFor(uid, 'lead.received'))[0] ?? null);
+    expect(copy).toMatchObject({ template: 'ol_update', category: 'utility', status: 'dry-run' });
+    expect(copy.params[0]).toContain('enquiry');
+  });
+
+  it('opting out stops messages; the monthly cap blocks sends', async () => {
+    const uid = `wa-user2-${run}`;
+    await createAccount(uid, phone());
+    await signInAs(uid);
+    await httpsCallable(functions, 'setWhatsappOptIn')({ optIn: false });
+    expect((await adminDb().doc(`users/${uid}`).get()).get('whatsapp.optIn')).toBe(false);
+    expect(await waFor(uid, 'welcome')).toHaveLength(0);
+
+    await adminDb().doc('settings/whatsapp').set({ monthlyCapInr: 0 }, { merge: true });
+    await httpsCallable(functions, 'setWhatsappOptIn')({ optIn: true });
+    const capped = await waFor(uid, 'welcome');
+    expect(capped).toHaveLength(1);
+    expect(capped[0]).toMatchObject({ status: 'skipped', reason: 'monthly-cap' });
+    await adminDb().doc('settings/whatsapp').set({ monthlyCapInr: 3000 }, { merge: true });
+    expect(await callError('setWhatsappOptIn', { optIn: 'yes' })).toBe('functions/invalid-argument');
+  });
+
+  it('webhook: "కొనాలి" button saves the interest, STOP turns WhatsApp off, a typed message becomes a lead', async () => {
+    const uid = `wa-user3-${run}`;
+    const ph = phone();
+    await createAccount(uid, ph);
+    await signInAs(uid);
+    await httpsCallable(functions, 'setWhatsappOptIn')({ optIn: true });
+    const url = `http://127.0.0.1:5001/${PROJECT_ID}/asia-south1/whatsappWebhook`;
+    const post = (message: Record<string, unknown>) => fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ entry: [{ changes: [{ value: { messages: [{ from: ph.slice(1), ...message }] } }] }] }),
+    });
+    expect((await post({ type: 'button', button: { payload: 'BUY', text: 'కొనాలి' } })).status).toBe(200);
+    expect((await adminDb().doc(`users/${uid}`).get()).get('whatsapp.interest')).toBe('buy');
+    const reply = (await adminDb().collection('waMessages').where('to', '==', ph.slice(1)).where('type', '==', 'reply').get()).docs[0]?.data();
+    expect(reply?.text).toContain('onlineland.in');
+
+    await post({ type: 'text', text: { body: 'మక్తల్ దగ్గర 2 ఎకరాలు కావాలి' } });
+    const lead = await waitFor(async () => (await adminDb().collection('leads').where('userId', '==', uid).where('channel', '==', 'whatsapp').get()).docs[0]?.data() ?? null);
+    expect(lead.message).toContain('2 ఎకరాలు');
+
+    await post({ type: 'text', text: { body: 'STOP' } });
+    expect((await adminDb().doc(`users/${uid}`).get()).get('whatsapp.optIn')).toBe(false);
+    expect((await fetch(`${url}?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=1`)).status).toBe(403);
+  });
+
+  it('weekly digest goes to opted-in buyers only, and admins can trigger it', async () => {
+    await adminDb().doc(`properties/wa-new-${run}`).set(storedListing('owner-wa', { status: 'approved', createdAt: Timestamp.now(), updatedAt: Timestamp.now() }));
+    const buyer = `wa-buyer-${run}`;
+    const seller = `wa-seller-${run}`;
+    for (const [uid, interest] of [[buyer, 'buy'], [seller, 'sell']] as const) {
+      await createAccount(uid, phone());
+      await adminDb().doc(`users/${uid}`).set({ whatsapp: { optIn: true, interest } }, { merge: true });
+    }
+    await signInAs(`admin-${run}`);
+    const res = (await httpsCallable(functions, 'runWhatsapp')({ action: 'weekly' })).data as { sent: number; count: number };
+    expect(res.count).toBeGreaterThanOrEqual(1);
+    expect(await waFor(buyer, 'weekly')).toHaveLength(1);
+    expect(await waFor(seller, 'weekly')).toHaveLength(0);
+    await signInAs(buyer);
+    expect(await callError('runWhatsapp', { action: 'weekly' })).toBe('functions/permission-denied');
+  });
+});
+
 describe('onPropertyMediaWritten (video badge)', () => {
   it('sets hasVideo when a video or YouTube link is added and clears it when removed', async () => {
     const id = `vid-prop-${run}`;

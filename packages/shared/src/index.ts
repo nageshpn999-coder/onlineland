@@ -11,3 +11,4 @@ export * from './plans';
 export * from './geo';
 export * from './media';
 export * from './services';
+export * from './whatsapp';

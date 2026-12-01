@@ -56,6 +56,22 @@ class ProfileTab extends ConsumerWidget {
       if (user != null) ...[
         const SizedBox(height: 16),
         Card(
+          child: SwitchListTile(
+            key: const Key('wa-switch'),
+            secondary: const Icon(Icons.chat, color: Brand.green),
+            title: Text(s.waSwitch),
+            subtitle: Text(s.waSwitchSub),
+            value: ref.watch(whatsappOptInProvider).value ?? false,
+            onChanged: (v) async {
+              await ref.read(repositoryProvider).setWhatsappOptIn(v);
+              ref.invalidate(whatsappOptInProvider);
+            },
+          ),
+        ),
+      ],
+      if (user != null) ...[
+        const SizedBox(height: 16),
+        Card(
           child: Column(children: [
             ListTile(
               key: const Key('open-plan'),
