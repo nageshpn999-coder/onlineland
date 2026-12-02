@@ -8,6 +8,19 @@ class Named {
   String label(bool telugu) => telugu ? te : en;
 }
 
+/// Singular names for one listing (cards, property page): "వ్యవసాయ భూమి, అమ్మకానికి".
+const categoryOne = <String, Named>{
+  'agricultural': Named('agricultural', 'Agricultural land', 'వ్యవసాయ భూమి'),
+  'open-plot': Named('open-plot', 'Open plot', 'ఓపెన్ ప్లాట్'),
+  'flat': Named('flat', 'Flat', 'ఫ్లాట్'),
+  'apartment': Named('apartment', 'Apartment', 'అపార్ట్‌మెంట్'),
+  'villa': Named('villa', 'Villa', 'విల్లా'),
+  'luxury-home': Named('luxury-home', 'Luxury home', 'లగ్జరీ ఇల్లు'),
+  'commercial': Named('commercial', 'Commercial property', 'వాణిజ్య ఆస్తి'),
+  'farmhouse': Named('farmhouse', 'Farmhouse', 'ఫామ్‌హౌస్'),
+  'rental': Named('rental', 'Rental property', 'అద్దె ఆస్తి'),
+};
+
 const categories = <Named>[
   Named('agricultural', 'Agricultural Lands', 'వ్యవసాయ భూములు'),
   Named('open-plot', 'Open Plots', 'ఓపెన్ ప్లాట్లు'),

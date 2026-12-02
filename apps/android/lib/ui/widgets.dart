@@ -216,7 +216,7 @@ class PropertyCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('${cat?.label(te) ?? p.category}, ${p.purpose == 'rent' ? s.forRent : s.forSale}',
+                  Text('${categoryOne[p.category]?.label(te) ?? cat?.label(te) ?? p.category}, ${p.purpose == 'rent' ? s.forRent : s.forSale}',
                       style: const TextStyle(color: Brand.green, fontSize: 13, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 2),
                   Text(p.title(te), style: Theme.of(context).textTheme.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),

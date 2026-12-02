@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!p) return { title: 'OnlineLand', robots: { index: false } };
   const l = locale as Locale;
   const title = `${p.title[l] || p.title.te || p.title.en} — ${formatPrice(p.total, l)} | OnlineLand`;
-  const description = `${getCategory(p.category)?.label[l]}, ${areaText(p, l)}, ${placeLabel(p.location, l)}. ${p.code}`;
+  const description = `${getCategory(p.category)?.one[l]}, ${areaText(p, l)}, ${placeLabel(p.location, l)}. ${p.code}`;
   return {
     title,
     description,
@@ -66,7 +66,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
 
   const facts: [string, string][] = [
     [t('code'), p.code],
-    [t('category'), `${category?.label[locale] ?? p.category}, ${p.purpose === 'rent' ? tf('forRent') : tf('forSale')}`],
+    [t('category'), `${category?.one[locale] ?? p.category}, ${p.purpose === 'rent' ? tf('forRent') : tf('forSale')}`],
     [t('area'), areaText(p, locale)],
     [t('location'), placeLabel(p.location, locale)],
   ];

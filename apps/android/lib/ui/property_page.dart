@@ -51,7 +51,7 @@ class _PropertyView extends ConsumerWidget {
 
     final facts = <(String, String)>[
       (s.code, p.code ?? ''),
-      (s.category, '${cat?.label(te) ?? p.category}, ${p.purpose == 'rent' ? s.forRent : s.forSale}'),
+      (s.category, '${categoryOne[p.category]?.label(te) ?? cat?.label(te) ?? p.category}, ${p.purpose == 'rent' ? s.forRent : s.forSale}'),
       (s.area, formatArea(p.area, p.areaUnit, te)),
       (s.location, p.place.label(te)),
       if (p.facing != null) (s.facing, s.facingName(p.facing!)),

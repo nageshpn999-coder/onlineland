@@ -76,7 +76,7 @@ export function PropertyCard({
 
       <div className="flex flex-1 flex-col p-5">
         <p className="text-sm font-medium text-field">
-          {getCategory(p.category)?.label[locale]}, {p.purpose === 'rent' ? t('forRent') : t('forSale')}
+          {getCategory(p.category)?.one[locale]}, {p.purpose === 'rent' ? t('forRent') : t('forSale')}
         </p>
         <h3 className="mt-1 text-[1.2rem] font-semibold leading-snug text-ink">
           <Link href={refId ? { pathname: `/properties/${p.code}`, query: { ref: refId } } : `/properties/${p.code}`} className="after:absolute after:inset-0 hover:text-brand">

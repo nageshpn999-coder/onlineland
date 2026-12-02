@@ -1,17 +1,17 @@
 import type { LocalizedText } from './i18n';
 
-/** Property categories, in display order. `slug` is used in URLs. */
+/** Property categories, in display order. `slug` is used in URLs. `label` is the plural (menus, filters); `one` names a single listing (cards, property page). */
 export const PROPERTY_CATEGORIES = [
-  { id: 'agricultural', slug: 'agricultural-land', label: { en: 'Agricultural Lands', te: 'వ్యవసాయ భూములు' } },
-  { id: 'open-plot', slug: 'open-plots', label: { en: 'Open Plots', te: 'ఓపెన్ ప్లాట్లు' } },
-  { id: 'flat', slug: 'flats', label: { en: 'Flats', te: 'ఫ్లాట్లు' } },
-  { id: 'apartment', slug: 'apartments', label: { en: 'Apartments', te: 'అపార్ట్‌మెంట్లు' } },
-  { id: 'villa', slug: 'villas', label: { en: 'Villas', te: 'విల్లాలు' } },
-  { id: 'luxury-home', slug: 'luxury-homes', label: { en: 'Luxury Homes', te: 'లగ్జరీ ఇళ్లు' } },
-  { id: 'commercial', slug: 'commercial', label: { en: 'Commercial Properties', te: 'వాణిజ్య ఆస్తులు' } },
-  { id: 'farmhouse', slug: 'farmhouses', label: { en: 'Farmhouses', te: 'ఫామ్‌హౌస్‌లు' } },
-  { id: 'rental', slug: 'rentals', label: { en: 'Rental Properties', te: 'అద్దె ఆస్తులు' } },
-] as const satisfies readonly { id: string; slug: string; label: LocalizedText }[];
+  { id: 'agricultural', slug: 'agricultural-land', label: { en: 'Agricultural Lands', te: 'వ్యవసాయ భూములు' }, one: { en: 'Agricultural land', te: 'వ్యవసాయ భూమి' } },
+  { id: 'open-plot', slug: 'open-plots', label: { en: 'Open Plots', te: 'ఓపెన్ ప్లాట్లు' }, one: { en: 'Open plot', te: 'ఓపెన్ ప్లాట్' } },
+  { id: 'flat', slug: 'flats', label: { en: 'Flats', te: 'ఫ్లాట్లు' }, one: { en: 'Flat', te: 'ఫ్లాట్' } },
+  { id: 'apartment', slug: 'apartments', label: { en: 'Apartments', te: 'అపార్ట్‌మెంట్లు' }, one: { en: 'Apartment', te: 'అపార్ట్‌మెంట్' } },
+  { id: 'villa', slug: 'villas', label: { en: 'Villas', te: 'విల్లాలు' }, one: { en: 'Villa', te: 'విల్లా' } },
+  { id: 'luxury-home', slug: 'luxury-homes', label: { en: 'Luxury Homes', te: 'లగ్జరీ ఇళ్లు' }, one: { en: 'Luxury home', te: 'లగ్జరీ ఇల్లు' } },
+  { id: 'commercial', slug: 'commercial', label: { en: 'Commercial Properties', te: 'వాణిజ్య ఆస్తులు' }, one: { en: 'Commercial property', te: 'వాణిజ్య ఆస్తి' } },
+  { id: 'farmhouse', slug: 'farmhouses', label: { en: 'Farmhouses', te: 'ఫామ్‌హౌస్‌లు' }, one: { en: 'Farmhouse', te: 'ఫామ్‌హౌస్' } },
+  { id: 'rental', slug: 'rentals', label: { en: 'Rental Properties', te: 'అద్దె ఆస్తులు' }, one: { en: 'Rental property', te: 'అద్దె ఆస్తి' } },
+] as const satisfies readonly { id: string; slug: string; label: LocalizedText; one: LocalizedText }[];
 
 export type PropertyCategory = (typeof PROPERTY_CATEGORIES)[number]['id'];
 

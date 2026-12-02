@@ -303,3 +303,6 @@ Approved for "everything that does not need the laptop".
 - App: asks once after login (explicit yes/no), Profile switch. Admin: new WhatsApp page (settings, spend, test, log).
 - Setup steps and exact template texts: `docs/WHATSAPP.md`. Waiting for Nagesh: Meta business verification, a phone number, templates approval, token.
 - 1 Dec (Phase 10 part 2): no-app paths. Website enquiry / visit forms have an unticked "WhatsApp updates" box (lead.whatsappOptIn → waContacts consent → enquiry confirmation + visit reminder + weekly by number). Inbound chats ("Hi") get an interactive menu కొనాలి / అమ్మాలి / సేవలు, the next-step reply, an offer to subscribe to the weekly message, and one WhatsApp lead per number per day. Tests: rules + functions + web e2e.
+
+## Singular category on a listing ✅ (2 Dec 2026)
+- Nagesh: a card must say "వ్యవసాయ భూమి, అమ్మకానికి", not "వ్యవసాయ భూములు". New `one` (singular) name per category in shared + app catalog; used on cards, favourites, property page and its meta description. Menus/filters keep the plural. catalog_test checks the app list against shared.

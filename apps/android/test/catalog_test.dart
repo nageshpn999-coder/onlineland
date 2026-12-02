@@ -11,7 +11,7 @@ void main() {
   final locations = File('../../packages/shared/src/locations.ts').readAsStringSync();
   final property = File('../../packages/shared/src/property.ts').readAsStringSync();
   final row = RegExp(r"\{ id: '([^']+)', name: \{ en: '([^']+)', te: '([^']+)' \} \}");
-  final cat = RegExp(r"\{ id: '([^']+)', slug: '[^']+', label: \{ en: '([^']+)', te: '([^']+)' \} \}");
+  final cat = RegExp(r"\{ id: '([^']+)', slug: '[^']+', label: \{ en: '([^']+)', te: '([^']+)' \}");
 
   test('districts and Narayanpet mandals match the shared list', () {
     final all = row.allMatches(locations).map((m) => '${m[1]}|${m[2]}|${m[3]}').toList();
@@ -25,6 +25,12 @@ void main() {
   test('categories match the shared list', () {
     final all = cat.allMatches(property).map((m) => '${m[1]}|${m[2]}|${m[3]}').toList();
     expect(all, [for (final c in categories) '${c.id}|${c.en}|${c.te}']);
+  });
+
+  test('singular category names match the shared list', () {
+    final one = RegExp(r"id: '([a-z-]+)'[^\n]*one: \{ en: '([^']+)', te: '([^']+)' \}");
+    final all = one.allMatches(property).map((m) => '${m[1]}|${m[2]}|${m[3]}').toList();
+    expect(all, [for (final c in categories) '${c.id}|${categoryOne[c.id]!.en}|${categoryOne[c.id]!.te}']);
   });
 
   test('plan defaults and prices match the shared D7 list', () {

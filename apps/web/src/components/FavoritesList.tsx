@@ -31,7 +31,7 @@ export function FavoritesList() {
         <li key={f.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="text-sm font-medium text-field">
-              {f.code}, {getCategory(f.category)?.label[locale]}, {f.purpose === 'rent' ? tf('forRent') : tf('forSale')}
+              {f.code}, {getCategory(f.category)?.one[locale]}, {f.purpose === 'rent' ? tf('forRent') : tf('forSale')}
             </p>
             <Link href={`/properties/${f.code}`} className="mt-0.5 block text-lg font-semibold text-ink hover:text-brand">
               {f.title[locale] || f.title.te || f.title.en}
