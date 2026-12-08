@@ -306,3 +306,8 @@ Approved for "everything that does not need the laptop".
 
 ## Singular category on a listing ✅ (2 Dec 2026)
 - Nagesh: a card must say "వ్యవసాయ భూమి, అమ్మకానికి", not "వ్యవసాయ భూములు". New `one` (singular) name per category in shared + app catalog; used on cards, favourites, property page and its meta description. Menus/filters keep the plural. catalog_test checks the app list against shared.
+
+## 2026-12-08 — Colour per category tile + Telugu label clipping fix
+- Home category tiles (app + website) now each have their own soft colour (green, yellow, blue, purple, orange, gold, teal, light green, pink) so similar 3D icons are easy to tell apart. App: `categoryTints` in `ui/widgets.dart`; web: `TINTS` in `Categories.tsx`.
+- Fixed "వాణిజ్య ఆస్తులు" showing as "ఆసులు": `TileLabel` used `TextOverflow.ellipsis`, which clips the box and cut off below-base Telugu letters. Now `overflow: visible`, line height 1.3, label box 42 px.
+- Tests: tint for every category and all distinct; TileLabel overflow is visible.

@@ -4,6 +4,19 @@ import { Link } from '@/i18n/navigation';
 import Image from 'next/image';
 
 /** Categories laid out like parcels on a survey sheet, each with its 3D artwork; agricultural land, the core business, takes the largest parcel. */
+/** Each category gets its own soft colour so similar-looking icons are still easy to tell apart. */
+const TINTS: Record<string, string> = {
+  agricultural: '#E6F4EA',
+  'open-plot': '#FFF6D6',
+  flat: '#E5EFFD',
+  apartment: '#EEE8FB',
+  villa: '#FFEDE0',
+  'luxury-home': '#FBF1D9',
+  commercial: '#E0F4F3',
+  farmhouse: '#EEF5DC',
+  rental: '#FCE8EF',
+};
+
 export function Categories() {
   const t = useTranslations('categories');
   const locale = useLocale() as Locale;
@@ -27,8 +40,10 @@ export function Categories() {
             >
               <Link
                 href={{ pathname: '/properties', query: { type: c.id, purpose: c.id === 'rental' ? 'rent' : 'sale' } }}
-                className={`group relative flex h-full flex-col justify-between gap-6 p-5 hover:bg-mist sm:p-6 ${
-                  isLead ? 'min-h-44 overflow-hidden bg-field-soft hover:bg-[#d8ebdf] lg:min-h-full' : 'min-h-28 sm:min-h-36'
+                data-testid={`cat-${c.id}`}
+                style={{ backgroundColor: TINTS[c.id] }}
+                className={`group relative flex h-full flex-col justify-between gap-6 p-5 hover:brightness-[0.96] motion-reduce:transition-none sm:p-6 ${
+                  isLead ? 'min-h-44 overflow-hidden lg:min-h-full' : 'min-h-28 sm:min-h-36'
                 }`}
               >
                 <Image

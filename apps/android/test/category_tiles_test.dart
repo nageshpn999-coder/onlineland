@@ -27,4 +27,15 @@ void main() {
       expect((provider as AssetImage).assetName, 'assets/categories/$id.webp');
     }
   });
+
+  test('every category has its own tile colour', () {
+    expect(categoryTints.keys.toSet(), categoryArtIds);
+    final backgrounds = categoryTints.values.map((t) => t.$1).toSet();
+    expect(backgrounds.length, categoryTints.length);
+  });
+
+  testWidgets('TileLabel never clips Telugu conjuncts', (tester) async {
+    await tester.pumpWidget(host(70, const TileLabel('వాణిజ్య ఆస్తులు')));
+    expect(tester.widget<Text>(find.text('వాణిజ్య ఆస్తులు')).overflow, TextOverflow.visible);
+  });
 }

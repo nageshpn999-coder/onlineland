@@ -26,6 +26,20 @@ IconData categoryIcon(String id) => switch (id) {
     };
 
 /// 3D artwork for each category (assets/categories/<id>.webp).
+/// Each category tile gets its own soft colour so similar-looking icons are
+/// still easy to tell apart: (background, border).
+const categoryTints = <String, (Color, Color)>{
+  'agricultural': (Color(0xFFE6F4EA), Color(0xFFB7DFC3)),
+  'open-plot': (Color(0xFFFFF6D6), Color(0xFFF1DE96)),
+  'flat': (Color(0xFFE5EFFD), Color(0xFFB8D0F5)),
+  'apartment': (Color(0xFFEEE8FB), Color(0xFFCFC2F0)),
+  'villa': (Color(0xFFFFEDE0), Color(0xFFF5C9A6)),
+  'luxury-home': (Color(0xFFFBF1D9), Color(0xFFE8CF8A)),
+  'commercial': (Color(0xFFE0F4F3), Color(0xFFA8DCD8)),
+  'farmhouse': (Color(0xFFEEF5DC), Color(0xFFCADFA0)),
+  'rental': (Color(0xFFFCE8EF), Color(0xFFF0BCCD)),
+};
+
 const categoryArtIds = {
   'agricultural', 'open-plot', 'flat', 'apartment', 'villa',
   'luxury-home', 'commercial', 'farmhouse', 'rental',
@@ -87,8 +101,10 @@ class TileLabel extends StatelessWidget {
         text,
         textAlign: TextAlign.center,
         maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: size, fontWeight: FontWeight.w600, height: 1.25),
+        // visible, not ellipsis: ellipsis clips the box and cuts off the
+        // lower half of Telugu conjuncts (ఆస్తులు showed as ఆసులు).
+        overflow: TextOverflow.visible,
+        style: TextStyle(fontSize: size, fontWeight: FontWeight.w600, height: 1.3),
       );
     });
   }

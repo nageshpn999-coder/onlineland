@@ -134,8 +134,9 @@ class HomeTab extends ConsumerWidget {
             children: [
               for (final c in categories)
                 Material(
-                  color: c.id == 'agricultural' ? Brand.greenSoft : Brand.paper,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: const BorderSide(color: Brand.line)),
+                  key: Key('cat-tile-${c.id}'),
+                  color: categoryTints[c.id]?.$1 ?? Brand.paper,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: categoryTints[c.id]?.$2 ?? Brand.line)),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(8),
                     onTap: () => browse(Filters(purpose: c.id == 'rental' ? 'rent' : 'sale', type: c.id)),
@@ -144,7 +145,7 @@ class HomeTab extends ConsumerWidget {
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: CategoryImage(id: c.id, size: 72))),
                         const SizedBox(height: 4),
-                        SizedBox(height: 34, child: Center(child: TileLabel(c.label(s.te)))),
+                        SizedBox(height: 42, child: Center(child: TileLabel(c.label(s.te)))),
                       ]),
                     ),
                   ),
