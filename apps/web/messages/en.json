@@ -246,5 +246,24 @@
     "title": "OnlineLand dealer",
     "count": "{n} properties available",
     "empty": "No properties right now."
+  },
+  "appPage": {
+    "title": "OnlineLand app",
+    "lead": "Our official Android app for buying and selling land, plots and homes.",
+    "button": "Download the app",
+    "playButton": "Get it on Play Store",
+    "size": "For Android phones · about 60 MB",
+    "howTitle": "How to install",
+    "step1": "Tap \"Download the app\" above and wait for the download to finish.",
+    "step2": "Open the downloaded onlineland.apk file.",
+    "step3": "If your phone asks for permission, tap \"Settings\" and turn on \"Allow from this source\".",
+    "step4": "Tap \"Install\", then \"Open\".",
+    "step5": "Log in with your mobile number. You will get an OTP.",
+    "play1": "Tap the button above and then \"Install\" on Play Store.",
+    "play2": "Open the app and log in with your mobile number.",
+    "safeTitle": "Is it safe?",
+    "safe": "Yes. This is the official app of OnlineLand Infra Private Limited, Makthal. It is coming to Play Store soon; until then your phone may warn about an \"unknown app\", which is expected.",
+    "help": "Need help? WhatsApp us: {phone}",
+    "footer": "Download the app"
   }
 }

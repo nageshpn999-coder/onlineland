@@ -311,3 +311,9 @@ Approved for "everything that does not need the laptop".
 - Home category tiles (app + website) now each have their own soft colour (green, yellow, blue, purple, orange, gold, teal, light green, pink) so similar 3D icons are easy to tell apart. App: `categoryTints` in `ui/widgets.dart`; web: `TINTS` in `Categories.tsx`.
 - Fixed "వాణిజ్య ఆస్తులు" showing as "ఆసులు": `TileLabel` used `TextOverflow.ellipsis`, which clips the box and cut off below-base Telugu letters. Now `overflow: visible`, line height 1.3, label box 42 px.
 - Tests: tint for every category and all distinct; TileLabel overflow is visible.
+
+## 2026-12-08 — onlineland.in/app download page
+- New page `/[locale]/app` (te/en): download button, 5 install steps, "is it safe?" note with company name, WhatsApp help. Footer link "యాప్ డౌన్‌లోడ్"; added to sitemap.
+- `/download/onlineland.apk` (route handler) redirects to the signed APK from the `android-prod` release, so the link we share is on our own domain.
+- Play Store later: set `NEXT_PUBLIC_PLAY_URL` (App Hosting env) and both the page button and `/download/onlineland.apk` go to Play Store; steps switch to 2 Play steps. Old links keep working.
+- e2e: page renders, button href, 5 steps, 302 to the release asset.

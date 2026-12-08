@@ -20,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry('', 1),
     entry('/properties', 0.9),
     entry('/properties?purpose=rent', 0.6),
+    entry('/app', 0.5),
     ...properties.map((p) => entry(`/properties/${p.code}`, p.isFeatured ? 0.8 : 0.7, new Date(p.createdAt))),
     ...LEGAL_DOCS.map((d) => entry(`/legal/${d}`, 0.2)),
   ].flatMap((e) => [e, { ...e, url: e.url.replace(`${SITE}/te`, `${SITE}/en`) }]);

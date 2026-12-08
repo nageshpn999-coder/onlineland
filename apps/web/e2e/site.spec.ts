@@ -424,3 +424,17 @@ test('home categories show the 3D artwork', async ({ page }) => {
   }
   await page.locator('#categories').screenshot({ path: `${SHOTS}/home-categories-te.png` });
 });
+
+test.describe('app download page', () => {
+  test('shows the download button on our own domain and install steps', async ({ page, request }) => {
+    await page.goto('/app');
+    await expect(page).toHaveURL(/\/te\/app$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('OnlineLand యాప్');
+    await expect(page.getByTestId('app-download')).toHaveAttribute('href', '/download/onlineland.apk');
+    await expect(page.locator('ol li')).toHaveCount(5);
+    await page.screenshot({ path: `${SHOTS}/app-page-te.png`, fullPage: true });
+    const res = await request.get('/download/onlineland.apk', { maxRedirects: 0 });
+    expect(res.status()).toBe(302);
+    expect(res.headers()['location']).toContain('/releases/download/android-prod/onlineland.apk');
+  });
+});

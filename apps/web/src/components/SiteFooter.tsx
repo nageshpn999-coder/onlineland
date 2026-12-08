@@ -7,6 +7,7 @@ import { LogoMark } from './icons';
 export function SiteFooter() {
   const t = useTranslations('footer');
   const nav = useTranslations('nav');
+  const app = useTranslations('appPage');
   const locale = useLocale() as Locale;
   const year = new Date().getFullYear();
 
@@ -43,6 +44,11 @@ export function SiteFooter() {
             <li>
               <Link href="/#services" className={link}>
                 {nav('services')}
+              </Link>
+            </li>
+            <li>
+              <Link href="/app" className={link}>
+                {app('footer')}
               </Link>
             </li>
             <li>
