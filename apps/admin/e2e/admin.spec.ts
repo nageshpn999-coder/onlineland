@@ -76,7 +76,7 @@ test('admin rejects a listing with a reason (sees private commission terms)', as
   await dialog.getByLabel('Reason for rejection').fill('Survey number missing');
   await dialog.getByRole('button', { name: 'Reject' }).click();
   await expect.poll(async () => (await db().doc('properties/seed-pending-2').get()).data()!.status).toBe('rejected');
-  await expect(dialog.getByText('Survey number missing')).toBeVisible();
+  await expect(dialog.locator('p', { hasText: 'Survey number missing' })).toBeVisible();
   expect((await db().doc('properties/seed-pending-2').get()).data()!.rejectReason).toBe('Survey number missing');
 });
 
