@@ -114,7 +114,7 @@ class S {
       };
 
   // enquiry / visit
-  String get askForDetails => _('వివరాలు అడగండి', 'Ask for details');
+  String get callMeBack => _('నంబర్ ఇవ్వండి, మేమే కాల్ చేస్తాం', 'Leave your number, we will call you');
   String get bookVisit => _('సైట్ విజిట్ బుక్ చేయండి', 'Book a site visit');
   String get visitLead => _('మా team మీతో కలిసి స్థలానికి వచ్చి హద్దులు చూపిస్తుంది.', 'Our team will walk the property with you and show the boundaries.');
   String get yourName => _('మీ పేరు', 'Your name');

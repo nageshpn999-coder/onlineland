@@ -150,7 +150,7 @@ class _PropertyView extends ConsumerWidget {
               key: const Key('open-enquiry'),
               onPressed: () => showFormSheet(context, EnquiryForm(propertyId: p.id)),
               icon: const Icon(Icons.edit_note),
-              label: Text(s.askDetails),
+              label: Text(s.callMeBack),
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(

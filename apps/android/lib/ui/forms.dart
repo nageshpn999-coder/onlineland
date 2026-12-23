@@ -92,7 +92,7 @@ class _EnquiryFormState extends ConsumerState<EnquiryForm> {
     final s = ref.watch(stringsProvider);
     if (_sent) return _Done(text: s.enquirySent, testKey: const Key('enquiry-sent'));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(s.askDetails, style: Theme.of(context).textTheme.titleLarge),
+      Text(s.callMeBack, style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 14),
       TextField(key: const Key('enquiry-name'), controller: _name, decoration: InputDecoration(labelText: s.yourName), maxLength: 80, textCapitalization: TextCapitalization.words),
       TextField(
