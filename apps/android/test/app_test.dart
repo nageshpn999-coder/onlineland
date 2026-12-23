@@ -39,6 +39,9 @@ void main() {
     expect(find.text('₹14 లక్షలు ఎకరానికి'), findsOneWidget);
     expect(find.text('OnlineLand పరిశీలించింది'), findsOneWidget);
     expect(find.byKey(const Key('whatsapp-button')), findsOneWidget);
+    expect(find.text('వివరాలు అడగండి'), findsOneWidget);
+    expect(find.byKey(const Key('share-property')), findsOneWidget); // the top icon stays
+    expect(find.text('ఈ ఆస్తిని షేర్ చేయండి'), findsOneWidget);
   });
 
   testWidgets('properties tab: count, filters sheet, empty state', (tester) async {

@@ -67,6 +67,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
   ]);
   const photos = photoList.map((ph) => ph.path);
   const byUnit = p.priceBasis === 'per-unit';
+  const price = await priceLine(p, locale);
   const title = p.title[locale] || p.title.te || p.title.en;
   const description = p.description[locale] || p.description.te || p.description.en;
   const category = getCategory(p.category);
@@ -136,7 +137,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
               <p className="mt-1 text-ink-soft">{placeLabel(p.location, locale)}</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <ShareButton propertyId={p.id} code={p.code} title={title} price={await priceLine(p, locale)} />
+              <ShareButton propertyId={p.id} code={p.code} title={title} price={price} />
               <FavoriteButton
                 variant="full"
                 item={{
@@ -249,9 +250,13 @@ export default async function PropertyPage({ params }: { params: Params }) {
                   </p>
                 )}
 
+                <div className="mt-4">
+                  <ShareButton variant="wide" propertyId={p.id} code={p.code} title={title} price={price} />
+                </div>
+
                 <div className="mt-5">
                   <DealerNote />
-                  <ContactActions propertyId={p.id} code={p.code} title={title} />
+                  <ContactActions propertyId={p.id} code={p.code} title={title} price={price} />
                 </div>
 
                 <div className="mt-6 border-t border-line pt-5">
@@ -263,7 +268,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
             </aside>
           </div>
         </div>
-        <ContactActions propertyId={p.id} code={p.code} title={title} variant="bar" />
+        <ContactActions propertyId={p.id} code={p.code} title={title} price={price} variant="bar" />
       </div>
     </DealerRefProvider>
   );

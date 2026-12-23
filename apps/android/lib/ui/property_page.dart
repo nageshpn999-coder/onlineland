@@ -60,6 +60,17 @@ class _PropertyView extends ConsumerWidget {
       if (p.docsVerified) (s.docs, s.docsVerified),
     ];
 
+    final price = priceLine(price: p.price, total: p.total, basis: p.priceBasis, unit: p.areaUnit, te: te);
+    void share() {
+      final user = ref.read(authProvider).value;
+      final own = user != null && user.uid == p.ownerId;
+      ref.read(repositoryProvider).track(p.id, 'share');
+      shareOnWhatsApp(
+        s.shareText(title, price, p.code ?? ''),
+        shareLink(p.code ?? '', ref.read(localeProvider), refId: own ? user.uid : null),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: Text(p.code ?? ''),
@@ -68,15 +79,7 @@ class _PropertyView extends ConsumerWidget {
             key: const Key('share-property'),
             tooltip: s.share,
             icon: const Icon(Icons.share),
-            onPressed: () {
-              final user = ref.read(authProvider).value;
-              final own = user != null && user.uid == p.ownerId;
-              ref.read(repositoryProvider).track(p.id, 'share');
-              shareOnWhatsApp(
-                s.shareText(title, priceLine(price: p.price, total: p.total, basis: p.priceBasis, unit: p.areaUnit, te: te), p.code ?? ''),
-                shareLink(p.code ?? '', ref.read(localeProvider), refId: own ? user.uid : null),
-              );
-            },
+            onPressed: share,
           ),
           IconButton(
             key: const Key('favorite-toggle'),
@@ -99,6 +102,17 @@ class _PropertyView extends ConsumerWidget {
             Text(p.place.label(te), style: const TextStyle(color: Brand.inkSoft)),
             const SizedBox(height: 12),
             PriceBlock(property: p, large: true),
+            const SizedBox(height: 14),
+            // The share icon in the app bar is easy to miss; people tapped the enquiry button instead.
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                key: const Key('share-property-big'),
+                onPressed: share,
+                icon: const Icon(Icons.share),
+                label: Text(s.shareThis),
+              ),
+            ),
             const SizedBox(height: 20),
             Text(s.details, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
@@ -170,24 +184,25 @@ class _PropertyView extends ConsumerWidget {
             Expanded(
               child: FilledButton.icon(
                 key: const Key('whatsapp-button'),
-                style: FilledButton.styleFrom(backgroundColor: Brand.green),
+                style: FilledButton.styleFrom(backgroundColor: Brand.green, padding: const EdgeInsets.symmetric(horizontal: 10)),
                 onPressed: () {
                   _logClick(ref, 'whatsapp');
-                  openWhatsApp(s.waMessage(p.code ?? '', title));
+                  openWhatsApp(s.waMessage(p.code ?? '', title, price, shareLink(p.code ?? '', ref.read(localeProvider))));
                 },
                 icon: const Icon(Icons.chat),
-                label: Text(s.whatsapp),
+                label: FittedBox(fit: BoxFit.scaleDown, child: Text(s.askDetails)),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10)),
                 onPressed: () {
                   _logClick(ref, 'call');
                   callOnlineLand();
                 },
                 icon: const Icon(Icons.call),
-                label: Text(s.call),
+                label: FittedBox(fit: BoxFit.scaleDown, child: Text(s.call)),
               ),
             ),
           ]),

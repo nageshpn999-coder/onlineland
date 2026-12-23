@@ -10,7 +10,7 @@ import { ShareIcon } from './icons';
  * Share on WhatsApp (or the phone's share sheet). If the page was opened from a dealer's link,
  * the shared link keeps the dealer's ?ref so enquiries are still credited to them.
  */
-export function ShareButton({ propertyId, code, title, price }: { propertyId: string; code: string; title: string; price: string }) {
+export function ShareButton({ propertyId, code, title, price, variant = 'small' }: { propertyId: string; code: string; title: string; price: string; variant?: 'small' | 'wide' }) {
   const t = useTranslations('property');
   const locale = useLocale();
   const { refId } = useDealerRef();
@@ -42,11 +42,13 @@ export function ShareButton({ propertyId, code, title, price }: { propertyId: st
     <button
       type="button"
       onClick={share}
-      data-testid="share-button"
-      className="inline-flex h-11 items-center gap-2 rounded-full border border-line px-4 font-semibold text-ink hover:border-field hover:text-field"
+      data-testid={variant === 'wide' ? 'share-button-wide' : 'share-button'}
+      className={`inline-flex items-center gap-2 rounded-full border px-4 font-semibold hover:border-field hover:text-field ${
+        variant === 'wide' ? 'h-12 w-full justify-center border-field text-field' : 'h-11 border-line text-ink'
+      }`}
     >
       <ShareIcon className="size-5" />
-      {copied ? t('linkCopied') : t('share')}
+      {copied ? t('linkCopied') : t(variant === 'wide' ? 'shareThis' : 'share')}
     </button>
   );
 }

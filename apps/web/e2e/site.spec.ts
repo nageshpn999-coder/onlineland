@@ -81,7 +81,9 @@ test.describe('property page', () => {
     await page.getByRole('button', { name: 'తర్వాత ఫోటో' }).click();
     await expect(page.getByText('ఫోటో 2 / 3')).toBeVisible();
     const wa = await page.getByTestId('whatsapp-link').first().getAttribute('href');
-    expect(decodeURIComponent(wa!)).toContain('OL-1001');
+    expect(decodeURIComponent(wa!)).toContain('ధర: ₹14 లక్షలు ఎకరానికి, మొత్తం ₹70 లక్షలు\nhttps://onlineland.in/te/properties/OL-1001');
+    await expect(page.getByTestId('share-button-wide')).toHaveText('ఈ ఆస్తిని షేర్ చేయండి');
+    await expect(page.getByTestId('share-button')).toBeVisible();
     await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
     await page.screenshot({ path: `${SHOTS}/property-desktop-te.png`, fullPage: true });
   });
@@ -141,10 +143,12 @@ test.describe('property page', () => {
   });
 
   test('mobile layout with bottom contact bar', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 360, height: 844 });
     await page.goto('/te/properties/OL-1001');
-    await expect(page.locator('.fixed.bottom-0').getByText('WhatsApp', { exact: true })).toBeVisible();
+    await expect(page.locator('.fixed.bottom-0').getByText('వివరాలు అడగండి', { exact: true })).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/property-mobile-te.png`, fullPage: false });
+    const barFits = await page.locator('.fixed.bottom-0').evaluate((el) => el.scrollWidth <= el.clientWidth);
+    expect(barFits).toBe(true); // both contact buttons fit on a small phone
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });

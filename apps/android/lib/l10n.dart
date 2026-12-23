@@ -92,7 +92,10 @@ class S {
   String get openMap => _('Google Maps లో చూడండి', 'Open in Google Maps');
   String get whatsapp => 'WhatsApp';
   String get call => _('కాల్ చేయండి', 'Call');
-  String waMessage(String code, String title) => _('నమస్తే OnlineLand, ఆస్తి $code గురించి వివరాలు కావాలి: $title', "Hello OnlineLand, I'd like details about property $code: $title");
+  String get askDetails => _('వివరాలు అడగండి', 'Ask for details');
+  String waMessage(String code, String title, String price, String link) => _(
+      'నమస్తే OnlineLand, ఆస్తి $code గురించి వివరాలు కావాలి: $title\nధర: $price\n$link',
+      "Hello OnlineLand, I'd like details about property $code: $title\nPrice: $price\n$link");
   String photo(int n, int total) => _('ఫోటో $n / $total', 'Photo $n of $total');
   String get noPhotos => _('ఫోటోలు త్వరలో', 'Photos coming soon');
   String get save => _('సేవ్ చేయండి', 'Save');
@@ -257,6 +260,7 @@ class S {
         'service' => _('సేవ', 'Service'),
         _ => _('ప్లాన్', 'Plan'),
       };
+  String get shareThis => _('ఈ ఆస్తిని షేర్ చేయండి', 'Share this property');
   String get share => _('WhatsApp లో షేర్', 'Share on WhatsApp');
   String shareText(String title, String price, String code) =>
       _('$title — $price ($code), OnlineLand లో చూడండి:', '$title — $price ($code), see it on OnlineLand:');

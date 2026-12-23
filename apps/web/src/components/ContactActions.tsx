@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import type { LeadChannel, Locale } from '@onlineland/shared';
+import { BRAND, type LeadChannel, type Locale } from '@onlineland/shared';
 import { useDealerRef } from '@/lib/dealer-ref';
 import { PHONE_TEL, whatsappLink } from '@/lib/whatsapp';
 import { ChatIcon, PhoneIcon } from './icons';
@@ -13,27 +13,29 @@ function logClick(propertyId: string, channel: LeadChannel, locale: Locale, refI
     .catch((err) => console.warn('[lead] click not recorded:', err?.message));
 }
 
-type Props = { propertyId: string; code: string; title: string; variant?: 'stacked' | 'bar' };
+type Props = { propertyId: string; code: string; title: string; price: string; variant?: 'stacked' | 'bar' };
 
-export function ContactActions({ propertyId, code, title, variant = 'stacked' }: Props) {
+export function ContactActions({ propertyId, code, title, price, variant = 'stacked' }: Props) {
   const t = useTranslations('property');
   const locale = useLocale() as Locale;
   const { refId, dealer } = useDealerRef();
+  const link = `https://${BRAND.domain}/${locale}/properties/${code}${dealer && refId ? `?ref=${encodeURIComponent(refId)}` : ''}`;
   // A paid dealer's own share link shows the dealer's number (D7); otherwise OnlineLand's.
   const wa = dealer
-    ? `https://wa.me/91${dealer.phone}?text=${encodeURIComponent(t('whatsappMessageDealer', { name: dealer.name, code, title }))}`
-    : whatsappLink(t('whatsappMessage', { code, title }));
+    ? `https://wa.me/91${dealer.phone}?text=${encodeURIComponent(t('whatsappMessageDealer', { name: dealer.name, code, title, price, link }))}`
+    : whatsappLink(t('whatsappMessage', { code, title, price, link }));
   const tel = dealer ? `tel:+91${dealer.phone}` : PHONE_TEL;
 
-  const size = variant === 'bar' ? 'flex-1' : 'w-full sm:w-auto sm:flex-1 lg:w-full lg:flex-none';
-  const waClass = `inline-flex h-12 ${size} items-center justify-center gap-2 whitespace-nowrap rounded-full bg-field px-5 font-semibold text-white hover:bg-[#0b5532]`;
-  const callClass = `inline-flex h-12 ${size} items-center justify-center gap-2 whitespace-nowrap rounded-full border border-brand px-5 font-semibold text-brand hover:bg-brand hover:text-white`;
+  const size = variant === 'bar' ? 'flex-auto text-[15px]' : 'w-full sm:w-auto sm:flex-1 lg:w-full lg:flex-none';
+  const pad = variant === 'bar' ? 'px-3' : 'px-5';
+  const waClass = `inline-flex h-12 ${size} items-center justify-center gap-2 whitespace-nowrap rounded-full bg-field ${pad} font-semibold text-white hover:bg-[#0b5532]`;
+  const callClass = `inline-flex h-12 ${size} items-center justify-center gap-2 whitespace-nowrap rounded-full border border-brand ${pad} font-semibold text-brand hover:bg-brand hover:text-white`;
 
   const buttons = (
     <>
       <a href={wa} target="_blank" rel="noopener" className={waClass} onClick={() => logClick(propertyId, 'whatsapp', locale, refId)} data-testid="whatsapp-link">
         <ChatIcon className="size-5" />
-        {t('whatsapp')}
+        {t('askDetails')}
       </a>
       <a href={tel} className={callClass} onClick={() => logClick(propertyId, 'call', locale, refId)} data-testid="call-link">
         <PhoneIcon className="size-5" />

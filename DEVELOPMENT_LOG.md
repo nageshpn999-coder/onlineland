@@ -325,3 +325,7 @@ Approved for "everything that does not need the laptop".
 
 ## 2026-12-23 — Per-acre price first in WhatsApp shares
 - Share text (app: property page and My properties; website: share button) and the link preview/page title now say "₹23 లక్షలు ఎకరానికి, మొత్తం ₹2.19 కోట్లు" for `per-unit` prices. Others unchanged. Helper `priceLine` in app `format.dart` and in the web property page.
+
+## 2026-12-23 — Clear share button; price and link in enquiry messages
+- Nagesh tapped the green WhatsApp (enquiry) button when he meant to share. Property page (app + website) now has a wide "ఈ ఆస్తిని షేర్ చేయండి" button under the price; the existing share icon/button and share message are unchanged. The green button is now "వివరాలు అడగండి".
+- The buyer's enquiry WhatsApp message also carries the price and the property link (a dealer's own link keeps its `?ref`).

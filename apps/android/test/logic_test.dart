@@ -3,6 +3,7 @@ import 'package:onlineland/data/demo_repository.dart';
 import 'package:onlineland/data/filters.dart';
 import 'package:onlineland/data/format.dart';
 import 'package:onlineland/data/models.dart';
+import 'package:onlineland/l10n.dart';
 
 void main() {
   group('format', () {
@@ -17,6 +18,10 @@ void main() {
       expect(priceLine(price: 2300000, total: 21850000, basis: 'per-unit', unit: 'acre', te: true), startsWith('₹23 లక్షలు ఎకరానికి, మొత్తం ₹2.1'));
       expect(priceLine(price: 1400000, total: 7000000, basis: 'per-unit', unit: 'acre', te: false), '₹14 lakh per acre, total ₹70 lakh');
       expect(priceLine(price: 7000000, total: 7000000, basis: 'total', unit: 'acre', te: true), '₹70 లక్షలు');
+    });
+    test('enquiry message carries the price and the link', () {
+      final m = const S(true).waMessage('OL-1003', 'కెనాల్ వాటర్', '₹23 లక్షలు ఎకరానికి', shareLink('OL-1003', 'te'));
+      expect(m, endsWith('ధర: ₹23 లక్షలు ఎకరానికి\nhttps://onlineland.in/te/properties/OL-1003'));
     });
     test('areas', () {
       expect(formatArea(5, 'acre', true), '5 ఎకరాలు');
