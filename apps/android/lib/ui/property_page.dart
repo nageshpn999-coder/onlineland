@@ -190,7 +190,7 @@ class _PropertyView extends ConsumerWidget {
                   openWhatsApp(s.waMessage(p.code ?? '', title, price, shareLink(p.code ?? '', ref.read(localeProvider))));
                 },
                 icon: const Icon(Icons.chat),
-                label: FittedBox(fit: BoxFit.scaleDown, child: Text(s.askDetails)),
+                label: FittedBox(fit: BoxFit.scaleDown, child: Text(s.askForDetails)),
               ),
             ),
             const SizedBox(width: 10),

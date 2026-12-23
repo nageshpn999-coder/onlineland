@@ -92,7 +92,7 @@ class S {
   String get openMap => _('Google Maps లో చూడండి', 'Open in Google Maps');
   String get whatsapp => 'WhatsApp';
   String get call => _('కాల్ చేయండి', 'Call');
-  String get askDetails => _('వివరాలు అడగండి', 'Ask for details');
+  String get askForDetails => _('వివరాలు అడగండి', 'Ask for details');
   String waMessage(String code, String title, String price, String link) => _(
       'నమస్తే OnlineLand, ఆస్తి $code గురించి వివరాలు కావాలి: $title\nధర: $price\n$link',
       "Hello OnlineLand, I'd like details about property $code: $title\nPrice: $price\n$link");
@@ -114,7 +114,7 @@ class S {
       };
 
   // enquiry / visit
-  String get askDetails => _('వివరాలు అడగండి', 'Ask for details');
+  String get askForDetails => _('వివరాలు అడగండి', 'Ask for details');
   String get bookVisit => _('సైట్ విజిట్ బుక్ చేయండి', 'Book a site visit');
   String get visitLead => _('మా team మీతో కలిసి స్థలానికి వచ్చి హద్దులు చూపిస్తుంది.', 'Our team will walk the property with you and show the boundaries.');
   String get yourName => _('మీ పేరు', 'Your name');
