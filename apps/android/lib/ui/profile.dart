@@ -327,7 +327,7 @@ class _MyListingTile extends ConsumerWidget {
                   onPressed: () {
                     ref.read(repositoryProvider).track(p.id, 'share');
                     shareOnWhatsApp(
-                      s.shareText(p.title(s.te), formatPrice(p.total, s.te), p.code!),
+                      s.shareText(p.title(s.te), priceLine(price: p.price, total: p.total, basis: p.priceBasis, unit: p.areaUnit, te: s.te), p.code!),
                       shareLink(p.code!, ref.read(localeProvider), refId: user?.uid),
                     );
                   },

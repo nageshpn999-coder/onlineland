@@ -73,7 +73,7 @@ class _PropertyView extends ConsumerWidget {
               final own = user != null && user.uid == p.ownerId;
               ref.read(repositoryProvider).track(p.id, 'share');
               shareOnWhatsApp(
-                s.shareText(title, formatPrice(p.total, te), p.code ?? ''),
+                s.shareText(title, priceLine(price: p.price, total: p.total, basis: p.priceBasis, unit: p.areaUnit, te: te), p.code ?? ''),
                 shareLink(p.code ?? '', ref.read(localeProvider), refId: own ? user.uid : null),
               );
             },

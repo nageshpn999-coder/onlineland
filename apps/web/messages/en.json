@@ -188,6 +188,7 @@
     "browse": "Browse other properties",
     "share": "Share on WhatsApp",
     "linkCopied": "Link copied",
+    "ratePrice": "{rate} {unit}, total {total}",
     "shareText": "{title} — {price} ({code}), see it on OnlineLand:",
     "listedBy": "Listed by {name}",
     "verifiedDealer": "Verified dealer",

@@ -13,6 +13,11 @@ void main() {
       expect(formatPrice(9000, true), '₹9,000');
       expect(groupIndian(1234567), '12,34,567');
     });
+    test('share price: per-acre rate first, then the total', () {
+      expect(priceLine(price: 2300000, total: 21850000, basis: 'per-unit', unit: 'acre', te: true), startsWith('₹23 లక్షలు ఎకరానికి, మొత్తం ₹2.1'));
+      expect(priceLine(price: 1400000, total: 7000000, basis: 'per-unit', unit: 'acre', te: false), '₹14 lakh per acre, total ₹70 lakh');
+      expect(priceLine(price: 7000000, total: 7000000, basis: 'total', unit: 'acre', te: true), '₹70 లక్షలు');
+    });
     test('areas', () {
       expect(formatArea(5, 'acre', true), '5 ఎకరాలు');
       expect(formatArea(1, 'acre', false), '1 Acre');

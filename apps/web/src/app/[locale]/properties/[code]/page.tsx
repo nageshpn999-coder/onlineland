@@ -25,12 +25,21 @@ type Params = Promise<{ locale: string; code: string }>;
 
 export const revalidate = 60;
 
+/** Price for share messages and the link preview: "₹23 లక్షలు ఎకరానికి, మొత్తం ₹2.19 కోట్లు". */
+async function priceLine(p: { price: number; total: number; priceBasis: string; areaUnit: string }, locale: Locale) {
+  const total = formatPrice(p.total, locale);
+  if (p.priceBasis !== 'per-unit') return total;
+  const t = await getTranslations({ locale, namespace: 'property' });
+  const tf = await getTranslations({ locale, namespace: 'featured' });
+  return t('ratePrice', { rate: formatPrice(p.price, locale), unit: tf(`perUnit.${p.areaUnit}`), total });
+}
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, code } = await params;
   const p = await getPropertyByCode(code);
   if (!p) return { title: 'OnlineLand', robots: { index: false } };
   const l = locale as Locale;
-  const title = `${p.title[l] || p.title.te || p.title.en} — ${formatPrice(p.total, l)} | OnlineLand`;
+  const title = `${p.title[l] || p.title.te || p.title.en} — ${await priceLine(p, l)} | OnlineLand`;
   const description = `${getCategory(p.category)?.one[l]}, ${areaText(p, l)}, ${placeLabel(p.location, l)}. ${p.code}`;
   return {
     title,
@@ -127,7 +136,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
               <p className="mt-1 text-ink-soft">{placeLabel(p.location, locale)}</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <ShareButton propertyId={p.id} code={p.code} title={title} price={formatPrice(p.total, locale)} />
+              <ShareButton propertyId={p.id} code={p.code} title={title} price={await priceLine(p, locale)} />
               <FavoriteButton
                 variant="full"
                 item={{

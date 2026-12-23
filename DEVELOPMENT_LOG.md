@@ -322,3 +322,6 @@ Approved for "everything that does not need the laptop".
 - Nagesh: buyers ask the per-acre rate first. For `per-unit` prices the rate now leads ("₹23 లక్షలు ఎకరానికి") with "మొత్తం ధర: ₹2.19 కోట్లు" below, on cards and the property page, app + website. Total-price and rent listings are unchanged. Sorting and budget filters still use the total.
 - Fixed app `formatArea`: it rounded 9.5 acres to "10 ఎకరాలు". Decimals are now kept (up to 2). The website was already right.
 - Tests: decimal areas; price order texts in app and web tests.
+
+## 2026-12-23 — Per-acre price first in WhatsApp shares
+- Share text (app: property page and My properties; website: share button) and the link preview/page title now say "₹23 లక్షలు ఎకరానికి, మొత్తం ₹2.19 కోట్లు" for `per-unit` prices. Others unchanged. Helper `priceLine` in app `format.dart` and in the web property page.

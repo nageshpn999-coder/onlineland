@@ -27,6 +27,14 @@ String formatPrice(num rupees, bool te) {
   return '₹${groupIndian(rupees)}';
 }
 
+/// One-line price for share messages. Rate first, then the total:
+/// "₹23 లక్షలు ఎకరానికి, మొత్తం ₹2.19 కోట్లు". Other listings: just the price.
+String priceLine({required num price, required num total, required String basis, required String unit, required bool te}) {
+  if (basis != 'per-unit') return formatPrice(total, te);
+  final per = perUnit[unit]?.label(te) ?? '';
+  return '${formatPrice(price, te)} $per, ${te ? 'మొత్తం' : 'total'} ${formatPrice(total, te)}';
+}
+
 /// Keeps the decimals people actually typed: 9.5 → 9.5, 1150 → 1,150.
 /// (Rounding here once showed 9.5 acres as "10 ఎకరాలు".)
 String _areaNumber(num n) {

@@ -186,10 +186,12 @@ test.describe('favorites and homepage', () => {
 test.describe('share links and dealers (D7)', () => {
   test('share button opens WhatsApp with the listing link', async ({ page, context }) => {
     await page.goto('/te/properties/OL-1001');
+    await expect(page).toHaveTitle(/₹14 లక్షలు ఎకరానికి, మొత్తం ₹70 లక్షలు/); // also the WhatsApp link preview
     const popup = context.waitForEvent('page');
     await page.getByTestId('share-button').click();
     const wa = await popup;
-    const url = decodeURIComponent(wa.url());
+    const url = decodeURIComponent(wa.url().replace(/\+/g, ' '));
+    expect(url).toContain('₹14 లక్షలు ఎకరానికి, మొత్తం ₹70 లక్షలు');
     expect(url).toContain('OL-1001');
     expect(url).toMatch(/\/te\/properties\/OL-1001/);
     await wa.close();

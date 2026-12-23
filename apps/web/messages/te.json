@@ -188,6 +188,7 @@
     "browse": "ఇతర ఆస్తులు చూడండి",
     "share": "WhatsApp లో షేర్",
     "linkCopied": "లింక్ కాపీ అయింది",
+    "ratePrice": "{rate} {unit}, మొత్తం {total}",
     "shareText": "{title} — {price} ({code}), OnlineLand లో చూడండి:",
     "listedBy": "ఈ ప్రాపర్టీ: {name}",
     "verifiedDealer": "Verified dealer",
