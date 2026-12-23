@@ -280,15 +280,18 @@ class PriceBlock extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
     final p = property;
+    // Land is compared by its rate, so "₹23 లక్షలు ఎకరానికి" leads and the total sits below it.
+    final byUnit = p.priceBasis == 'per-unit';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text.rich(TextSpan(children: [
-          TextSpan(text: formatPrice(p.total, s.te), style: TextStyle(fontSize: large ? 28 : 21, fontWeight: FontWeight.w800, color: Brand.ink)),
+          TextSpan(text: formatPrice(byUnit ? p.price : p.total, s.te), style: TextStyle(fontSize: large ? 28 : 21, fontWeight: FontWeight.w800, color: Brand.ink)),
+          if (byUnit) TextSpan(text: ' ${perUnit[p.areaUnit]?.label(s.te) ?? ''}', style: TextStyle(fontSize: large ? 18 : 15, fontWeight: FontWeight.w600, color: Brand.ink)),
           if (p.priceBasis == 'per-month') TextSpan(text: '  ${s.perMonth}', style: const TextStyle(fontSize: 14, color: Brand.inkSoft)),
         ])),
-        if (p.priceBasis == 'per-unit')
-          Text('${formatPrice(p.price, s.te)} ${perUnit[p.areaUnit]?.label(s.te) ?? ''}', style: const TextStyle(color: Brand.inkSoft, fontSize: 13.5)),
+        if (byUnit)
+          Text('${s.total}: ${formatPrice(p.total, s.te)}', style: const TextStyle(color: Brand.inkSoft, fontSize: 13.5)),
       ],
     );
   }

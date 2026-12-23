@@ -27,11 +27,18 @@ String formatPrice(num rupees, bool te) {
   return '₹${groupIndian(rupees)}';
 }
 
+/// Keeps the decimals people actually typed: 9.5 → 9.5, 1150 → 1,150.
+/// (Rounding here once showed 9.5 acres as "10 ఎకరాలు".)
+String _areaNumber(num n) {
+  final parts = _trim(n).split('.');
+  return [groupIndian(num.parse(parts[0])), ...parts.skip(1)].join('.');
+}
+
 String formatArea(num area, String unit, bool te) {
   final u = byId(areaUnits, unit);
   var label = u?.label(te) ?? unit;
   if (!te && area == 1) label = label.replaceFirst(RegExp(r's$'), '');
-  return '${groupIndian(area)} $label';
+  return '${_areaNumber(area)} $label';
 }
 
 /// "1000000-2500000" → (1000000, 2500000); "10000000-" → (10000000, null)

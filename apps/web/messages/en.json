@@ -143,6 +143,7 @@
   },
   "property": {
     "code": "Property code",
+    "price": "Price",
     "total": "Total price",
     "home": "Home",
     "details": "Details",

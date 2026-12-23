@@ -75,7 +75,7 @@ test.describe('property page', () => {
   test('shows details, gallery, price and WhatsApp with the code', async ({ page }) => {
     await page.goto('/te/properties/OL-1001');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('బోర్‌వెల్ ఉన్న వ్యవసాయ భూమి');
-    await expect(page.getByText('₹70 లక్షలు').first()).toBeVisible();
+    await expect(page.getByText('మొత్తం ధర: ₹70 లక్షలు').first()).toBeVisible();
     await expect(page.getByText('₹14 లక్షలు ఎకరానికి').first()).toBeVisible();
     await expect(page.getByText('ఫోటో 1 / 3')).toBeVisible();
     await page.getByRole('button', { name: 'తర్వాత ఫోటో' }).click();

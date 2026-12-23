@@ -317,3 +317,8 @@ Approved for "everything that does not need the laptop".
 - `/download/onlineland.apk` (route handler) redirects to the signed APK from the `android-prod` release, so the link we share is on our own domain.
 - Play Store later: set `NEXT_PUBLIC_PLAY_URL` (App Hosting env) and both the page button and `/download/onlineland.apk` go to Play Store; steps switch to 2 Play steps. Old links keep working.
 - e2e: page renders, button href, 5 steps, 302 to the release asset.
+
+## 2026-12-23 — Per-acre price first; decimal areas in the app
+- Nagesh: buyers ask the per-acre rate first. For `per-unit` prices the rate now leads ("₹23 లక్షలు ఎకరానికి") with "మొత్తం ధర: ₹2.19 కోట్లు" below, on cards and the property page, app + website. Total-price and rent listings are unchanged. Sorting and budget filters still use the total.
+- Fixed app `formatArea`: it rounded 9.5 acres to "10 ఎకరాలు". Decimals are now kept (up to 2). The website was already right.
+- Tests: decimal areas; price order texts in app and web tests.

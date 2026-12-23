@@ -16,6 +16,9 @@ void main() {
     test('areas', () {
       expect(formatArea(5, 'acre', true), '5 ఎకరాలు');
       expect(formatArea(1, 'acre', false), '1 Acre');
+      expect(formatArea(9.5, 'acre', true), '9.5 ఎకరాలు');
+      expect(formatArea(2.25, 'acre', false), '2.25 Acres');
+      expect(formatArea(1150.5, 'sq-yd', false), startsWith('1,150.5 '));
       expect(formatArea(1150, 'sq-ft', false), '1,150 Sq. ft');
     });
     test('mobile numbers', () {

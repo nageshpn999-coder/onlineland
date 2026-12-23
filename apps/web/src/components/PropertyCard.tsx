@@ -34,6 +34,9 @@ export function PropertyCard({
   const place = placeLabel(p.location, locale);
   const suffix = p.priceBasis === 'per-month' ? t('perMonth') : '';
   const tl = useTranslations('listings');
+  const tp = useTranslations('property');
+  // Land is compared by its rate, so the per-acre price leads and the total sits below it.
+  const byUnit = p.priceBasis === 'per-unit';
 
   return (
     <article className="relative flex h-full flex-col overflow-hidden rounded-[var(--radius-plot)] border border-line bg-paper">
@@ -104,12 +107,13 @@ export function PropertyCard({
         </dl>
         <div className="mt-auto pt-5">
           <p className="font-display text-[1.45rem] font-bold leading-none text-ink">
-            {formatPrice(p.total, locale)}
+            {formatPrice(byUnit ? p.price : p.total, locale)}
+            {byUnit && <span className="font-sans text-base font-semibold"> {t(`perUnit.${p.areaUnit}`)}</span>}
             {suffix && <span className="ml-1 font-sans text-sm font-normal text-ink-soft">{suffix}</span>}
           </p>
-          {p.priceBasis === 'per-unit' && (
+          {byUnit && (
             <p className="mt-1.5 text-sm text-ink-soft">
-              {formatPrice(p.price, locale)} {t(`perUnit.${p.areaUnit}`)}
+              {tp('total')}: {formatPrice(p.total, locale)}
             </p>
           )}
         </div>

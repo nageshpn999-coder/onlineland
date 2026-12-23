@@ -35,7 +35,7 @@ void main() {
     await tester.scrollUntilVisible(find.byKey(const Key('video-badge-seed-1001')), 300, scrollable: find.byType(Scrollable).first);
     expect(find.byKey(const Key('video-badge-seed-1001')), findsOneWidget); // listing with a video shows ▶ వీడియో
     await openFirstListing(tester);
-    expect(find.text('₹70 లక్షలు'), findsOneWidget);
+    expect(find.text('మొత్తం ధర: ₹70 లక్షలు'), findsOneWidget);
     expect(find.text('₹14 లక్షలు ఎకరానికి'), findsOneWidget);
     expect(find.text('OnlineLand పరిశీలించింది'), findsOneWidget);
     expect(find.byKey(const Key('whatsapp-button')), findsOneWidget);

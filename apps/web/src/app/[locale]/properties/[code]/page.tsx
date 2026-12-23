@@ -57,6 +57,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
     p.ownerId ? getDealerCard(p.ownerId) : null,
   ]);
   const photos = photoList.map((ph) => ph.path);
+  const byUnit = p.priceBasis === 'per-unit';
   const title = p.title[locale] || p.title.te || p.title.en;
   const description = p.description[locale] || p.description.te || p.description.en;
   const category = getCategory(p.category);
@@ -227,14 +228,15 @@ export default async function PropertyPage({ params }: { params: Params }) {
 
             <aside className="lg:sticky lg:top-24 lg:self-start">
               <div className="rounded-[var(--radius-plot)] border border-line bg-paper p-5 sm:p-6">
-                <p className="text-sm text-ink-soft">{p.purpose === 'rent' ? tf('forRent') : t('total')}</p>
+                <p className="text-sm text-ink-soft">{p.purpose === 'rent' ? tf('forRent') : byUnit ? t('price') : t('total')}</p>
                 <p className="font-display text-[2.1rem] font-bold leading-tight text-ink">
-                  {formatPrice(p.total, locale)}
+                  {formatPrice(byUnit ? p.price : p.total, locale)}
+                  {byUnit && <span className="font-sans text-lg font-semibold"> {tf(`perUnit.${p.areaUnit}`)}</span>}
                   {p.priceBasis === 'per-month' && <span className="ml-1 font-sans text-base font-normal text-ink-soft">{tf('perMonth')}</span>}
                 </p>
-                {p.priceBasis === 'per-unit' && (
+                {byUnit && (
                   <p className="text-ink-soft">
-                    {formatPrice(p.price, locale)} {tf(`perUnit.${p.areaUnit}`)}
+                    {t('total')}: {formatPrice(p.total, locale)}
                   </p>
                 )}
 
