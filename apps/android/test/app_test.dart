@@ -322,10 +322,10 @@ void main() {
     await scrollTo(tester, find.byKey(const Key('sell-price')), within: find.byType(SellTab));
     await tester.enterText(find.byKey(const Key('sell-price')), '17');
     await tester.pumpAndSettle();
-    expect(find.text('⚠️ ₹17'), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const Key('price-words'))).data, startsWith('⚠️ ₹17'));
     await tester.enterText(find.byKey(const Key('sell-price')), '1700000');
     await tester.pumpAndSettle();
-    expect(find.text('₹17 లక్షలు'), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const Key('price-words'))).data, startsWith('₹17 లక్షలు'));
   });
 
   testWidgets('a price of 17 per acre is questioned and ₹17 lakh is offered', (tester) async {
