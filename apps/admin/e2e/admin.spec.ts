@@ -280,3 +280,24 @@ test('whatsapp: admin turns it on with a phone number ID and a cap; test message
   await shot(page, 'whatsapp');
   await db().doc('settings/whatsapp').delete();
 });
+
+test('admin fixes a price typed as 17 instead of 17 lakh; the listing stays live', async ({ page }) => {
+  const ref = db().doc('properties/seed-1003');
+  await ref.update({ price: 17 });
+  await login(page);
+  await page.goto('/listings/?status=approved');
+  await expect(page.getByRole('button', { name: /^OL-1003 / })).toContainText('⚠️');
+  await page.getByRole('button', { name: /^OL-1003 / }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Edit' }).click();
+  await expect(dialog.getByTestId('price-words')).toHaveText('₹17 per acre, total ₹170');
+  await expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
+  await dialog.getByLabel('Price (full rupees)').fill('1700000');
+  await expect(dialog.getByTestId('price-words')).toHaveText('₹17 lakh per acre, total ₹1.7 crore');
+  await dialog.getByLabel('Title (Telugu)').fill('రోడ్డుకు ఆనుకొని ఉన్న భూమి');
+  await shot(page, 'listing-edit');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect.poll(async () => (await ref.get()).data()!.price).toBe(1_700_000);
+  expect((await ref.get()).data()).toMatchObject({ status: 'approved', code: 'OL-1003', area: 10, title: { te: 'రోడ్డుకు ఆనుకొని ఉన్న భూమి', en: 'Farmland next to the canal' } });
+  await expect(dialog.getByTestId('edit-listing')).toHaveCount(0);
+});

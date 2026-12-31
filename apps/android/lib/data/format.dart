@@ -35,6 +35,13 @@ String priceLine({required num price, required num total, required String basis,
   return '${formatPrice(price, te)} $per, ${te ? 'మొత్తం' : 'total'} ${formatPrice(total, te)}';
 }
 
+/// Almost certainly typed wrong ("17" for ₹17 lakh). Keep in step with `priceLooksWrong` in packages/shared.
+bool priceLooksWrong({required num price, required String basis, required String unit}) {
+  if (basis == 'per-month') return price < 500;
+  if (basis == 'per-unit') return price < (const {'acre': 100000, 'gunta': 2500, 'sq-yd': 100, 'sq-ft': 20}[unit] ?? 0);
+  return price < 50000;
+}
+
 /// Keeps the decimals people actually typed: 9.5 → 9.5, 1150 → 1,150.
 /// (Rounding here once showed 9.5 acres as "10 ఎకరాలు".)
 String _areaNumber(num n) {

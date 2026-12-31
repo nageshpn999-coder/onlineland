@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inBudget, parseBudget, totalPrice } from '@onlineland/shared';
+import { inBudget, parseBudget, priceLooksWrong, totalPrice } from '@onlineland/shared';
 import { activeFilterCount, applyFilters, filtersToQuery, paginate, parseFilters } from '../listing-filters';
 import { normalizeMobile, MOBILE_RE } from '../phone';
 import type { PublicProperty } from '../property-types';
@@ -19,6 +19,10 @@ describe('pricing', () => {
   it('multiplies per-acre prices by area', () => {
     expect(totalPrice({ price: 1_400_000, priceBasis: 'per-unit', area: 5 })).toBe(7_000_000);
     expect(totalPrice({ price: 1_600_000, priceBasis: 'total', area: 200 })).toBe(1_600_000);
+    expect(priceLooksWrong({ price: 17, priceBasis: 'per-unit', areaUnit: 'acre' })).toBe(true); // meant ₹17 lakh
+    expect(priceLooksWrong({ price: 1_700_000, priceBasis: 'per-unit', areaUnit: 'acre' })).toBe(false);
+    expect(priceLooksWrong({ price: 45, priceBasis: 'total', areaUnit: 'sq-yd' })).toBe(true);
+    expect(priceLooksWrong({ price: 9_000, priceBasis: 'per-month', areaUnit: 'sq-ft' })).toBe(false);
   });
   it('parses budget ranges', () => {
     expect(parseBudget('1000000-2500000')).toEqual({ min: 1_000_000, max: 2_500_000 });

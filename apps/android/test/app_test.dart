@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:onlineland/l10n.dart';
 import 'package:onlineland/data/filters.dart';
 import 'package:onlineland/state.dart';
 import 'package:onlineland/data/demo_repository.dart';
@@ -313,6 +314,36 @@ void main() {
     await tester.tap(find.byKey(const Key('sell-submit')));
     await tester.pumpAndSettle();
     expect(find.text('సరైన YouTube లింక్ ఇవ్వండి.', skipOffstage: false), findsWidgets);
+  });
+
+  testWidgets('price is shown in words while typing, with a warning when it looks wrong', (tester) async {
+    final repo = await pumpApp(tester);
+    await openSellForm(tester, repo);
+    await scrollTo(tester, find.byKey(const Key('sell-price')), within: find.byType(SellTab));
+    await tester.enterText(find.byKey(const Key('sell-price')), '17');
+    await tester.pumpAndSettle();
+    expect(find.text('⚠️ ₹17'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('sell-price')), '1700000');
+    await tester.pumpAndSettle();
+    expect(find.text('₹17 లక్షలు'), findsOneWidget);
+  });
+
+  testWidgets('a price of 17 per acre is questioned and ₹17 lakh is offered', (tester) async {
+    PriceAnswer? answer;
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (c) => TextButton(
+          onPressed: () async => answer = await askPrice(c, const S(true), price: 17, area: 6, basis: 'per-unit', unit: 'acre'),
+          child: const Text('go'),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('₹17 ఎకరానికి, మొత్తం ₹102'), findsOneWidget);
+    await tester.tap(find.text('₹17 లక్షలు గా మార్చు'));
+    await tester.pumpAndSettle();
+    expect(answer, PriceAnswer.lakhs);
   });
 
   testWidgets('property page shows the listing video', (tester) async {

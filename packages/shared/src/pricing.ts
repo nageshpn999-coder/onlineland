@@ -1,4 +1,4 @@
-import type { PriceBasis } from './property';
+import type { AreaUnit, PriceBasis } from './property';
 
 /**
  * Total price a buyer pays (sale) or monthly rent (rent).
@@ -6,6 +6,17 @@ import type { PriceBasis } from './property';
  */
 export function totalPrice(p: { price: number; priceBasis: PriceBasis; area: number }): number {
   return p.priceBasis === 'per-unit' ? Math.round(p.price * p.area) : p.price;
+}
+
+/** Below these, a price is almost certainly typed wrong ("17" for ₹17 lakh). Keep in step with `priceLooksWrong` in the app. */
+const LOWEST_RATE: Record<AreaUnit, number> = { acre: 100_000, gunta: 2_500, 'sq-yd': 100, 'sq-ft': 20 };
+const LOWEST_SALE = 50_000;
+const LOWEST_RENT = 500;
+
+export function priceLooksWrong(p: { price: number; priceBasis: PriceBasis; areaUnit: AreaUnit }): boolean {
+  if (p.priceBasis === 'per-month') return p.price < LOWEST_RENT;
+  if (p.priceBasis === 'per-unit') return p.price < LOWEST_RATE[p.areaUnit];
+  return p.price < LOWEST_SALE;
 }
 
 /** Budget keys used in the URL, e.g. "1000000-2500000" or "10000000-" (open-ended). */

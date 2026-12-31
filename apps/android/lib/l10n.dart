@@ -175,6 +175,11 @@ class S {
   String get priceBasis => _('ధర ఎలా', 'Price is');
   String get basisTotal => _('మొత్తం ధర', 'Total price');
   String get basisPerUnit => _('యూనిట్‌కు', 'Per unit');
+  String get priceCheckTitle => _('ధర సరిగ్గా ఉందా?', 'Is the price right?');
+  String priceCheckBody(String words) => _('మీరు రాసిన ధర: $words\n\nధర పూర్తి రూపాయల్లో రాయాలి. ₹17 లక్షలు అయితే 1700000.', 'You typed: $words\n\nType the full amount in rupees. For ₹17 lakh, type 1700000.');
+  String priceCheckLakhs(String price) => _('$price గా మార్చు', 'Change to $price');
+  String get priceCheckEdit => _('నేనే మారుస్తాను', 'I will change it');
+  String get priceCheckYes => _('సరైనదే', 'It is right');
   String get basisPerMonth => _('నెలకు', 'Per month');
   String get areaValue => _('విస్తీర్ణం', 'Area');
   String get unit => _('యూనిట్', 'Unit');

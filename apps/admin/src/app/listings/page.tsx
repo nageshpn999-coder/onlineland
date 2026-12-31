@@ -3,11 +3,11 @@
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { collection, doc, limit, orderBy, query, serverTimestamp, Timestamp, updateDoc, where } from 'firebase/firestore';
-import { youTubeThumb, youTubeWatch, type DealerPublic, type Property, type PropertyMedia, type PropertyPrivateContact, type PropertyStats, type UserProfile } from '@onlineland/shared';
+import { AREA_UNITS, priceLooksWrong, youTubeThumb, youTubeWatch, type AreaUnit, type DealerPublic, type PriceBasis, type Property, type PropertyMedia, type PropertyPrivateContact, type PropertyStats, type UserProfile } from '@onlineland/shared';
 import { Shell } from '@/components/Shell';
-import { Badge, Button, Drawer, ErrorText, Field, KV, PageHeader, RowButton, StateBox, Tabs, TextArea } from '@/components/ui';
+import { Badge, Button, Drawer, ErrorText, Field, Input, KV, PageHeader, RowButton, Select, StateBox, Tabs, TextArea } from '@/components/ui';
 import { callFn, errorText, fb, storageUrl } from '@/lib/firebase';
-import { categoryLabel, date, inr, isFuture, mobile10, toMs, tx } from '@/lib/format';
+import { categoryLabel, date, isFuture, mobile10, priceWords, toMs, tx } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { useLiveDoc, useLiveQuery } from '@/lib/live';
 
@@ -50,7 +50,7 @@ function Listings() {
                 {p.code ?? '—'} · {categoryLabel(p.category, locale)} · {p.location?.mandal || p.location?.district}
               </span>
             </span>
-            <span className="text-sm">{inr(p.price)}{p.priceBasis === 'per-unit' ? ` / ${p.areaUnit}` : ''}</span>
+            <span className={`text-sm ${priceLooksWrong(p) ? 'font-semibold text-red-700' : ''}`}>{priceLooksWrong(p) ? '⚠️ ' : ''}{priceWords(p, locale)}</span>
             <span className="text-sm text-ink-soft">{date(p.createdAt)}</span>
             <span className="flex gap-1">
               {p.isFeatured && <Badge value="active">★</Badge>}
@@ -80,6 +80,7 @@ function ListingDrawer({ id, onClose }: { id: string; onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   async function run(fn: () => Promise<unknown>) {
     setBusy(true);
@@ -160,7 +161,7 @@ function ListingDrawer({ id, onClose }: { id: string; onClose: () => void }) {
             )}
 
           <div>
-            <KV label={t('price')}>{inr(p.price)}{p.priceBasis === 'per-unit' ? ` / ${p.areaUnit}` : p.priceBasis === 'per-month' ? ' / month' : ''}</KV>
+            <KV label={t('price')}>{priceWords(p, locale)}</KV>
             <KV label={t('area')}>{p.area} {p.areaUnit}</KV>
             <KV label={t('location')}>{[p.location.village, p.location.mandal, p.location.district].filter(Boolean).join(', ')}</KV>
             <KV label="Category">{categoryLabel(p.category, locale)} · {p.purpose}</KV>
@@ -168,6 +169,9 @@ function ListingDrawer({ id, onClose }: { id: string; onClose: () => void }) {
             {stats.data && <KV label={t('stats')}>{stats.data.views ?? 0} / {stats.data.shares ?? 0} / {stats.data.leads ?? 0}</KV>}
             {p.listingPaidUntil && <KV label={t('kindListing')}>{date(p.listingPaidUntil)}</KV>}
           </div>
+
+          {!editing && priceLooksWrong(p) && <p role="alert" className="rounded-md bg-red-50 p-3 text-sm font-semibold text-red-800">⚠️ {t('priceLooksWrong')}</p>}
+          {editing ? <EditListing id={id} p={p} onDone={() => setEditing(false)} /> : <Button onClick={() => setEditing(true)}>✏️ {t('editListing')}</Button>}
 
           <div className="rounded-md border border-line p-3">
             <h4 className="mb-1 font-bold">{t('owner')}</h4>
@@ -241,6 +245,82 @@ function ListingDrawer({ id, onClose }: { id: string; onClose: () => void }) {
         </>
       )}
     </Drawer>
+  );
+}
+
+/** Fix what the owner typed: title, price, area, description. Status, code, photos and link stay as they are. */
+function EditListing({ id, p, onDone }: { id: string; p: Property; onDone: () => void }) {
+  const { t, locale } = useI18n();
+  const [f, setF] = useState({
+    title: p.title.te, titleEn: p.title.en, description: p.description.te, descriptionEn: p.description.en,
+    price: String(p.price), priceBasis: p.priceBasis, area: String(p.area), areaUnit: p.areaUnit,
+  });
+  const [sure, setSure] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const next = { price: Number(f.price), priceBasis: f.priceBasis, area: Number(f.area), areaUnit: f.areaUnit };
+  const odd = next.price > 0 && priceLooksWrong(next);
+  const ok = next.price > 0 && next.price < 1e11 && next.area > 0 && (f.title.trim() || f.titleEn.trim()) && (!odd || sure);
+
+  async function save() {
+    setBusy(true);
+    setError('');
+    try {
+      await updateDoc(doc(fb().db, 'properties', id), {
+        title: { te: f.title.trim(), en: f.titleEn.trim() },
+        description: { te: f.description.trim(), en: f.descriptionEn.trim() },
+        ...next,
+        updatedAt: serverTimestamp(),
+      });
+      onDone();
+    } catch (e) {
+      setError(errorText(e));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-3 rounded-md border-2 border-brand p-3" data-testid="edit-listing">
+      <Field label={t('editTitle')}><Input value={f.title} maxLength={120} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
+      <Field label={t('editTitleEn')}><Input value={f.titleEn} maxLength={120} onChange={(e) => setF({ ...f, titleEn: e.target.value })} /></Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label={t('editPrice')}>
+          <Input inputMode="numeric" value={f.price} onChange={(e) => { setF({ ...f, price: e.target.value.replace(/[^0-9]/g, '') }); setSure(false); }} />
+        </Field>
+        <Field label={t('editBasis')}>
+          <Select value={f.priceBasis} onChange={(e) => { setF({ ...f, priceBasis: e.target.value as PriceBasis }); setSure(false); }}>
+            {p.purpose === 'rent' ? <option value="per-month">{t('basisMonth')}</option> : (
+              <>
+                <option value="total">{t('basisTotal')}</option>
+                <option value="per-unit">{t('basisUnit')}</option>
+              </>
+            )}
+          </Select>
+        </Field>
+        <Field label={t('area')}>
+          <Input inputMode="decimal" value={f.area} onChange={(e) => setF({ ...f, area: e.target.value.replace(/[^0-9.]/g, '') })} />
+        </Field>
+        <Field label={t('editUnit')}>
+          <Select value={f.areaUnit} onChange={(e) => { setF({ ...f, areaUnit: e.target.value as AreaUnit }); setSure(false); }}>
+            {AREA_UNITS.map((u) => <option key={u.id} value={u.id}>{u.label[locale]}</option>)}
+          </Select>
+        </Field>
+      </div>
+      {next.price > 0 && <p data-testid="price-words" className={`text-lg font-bold ${odd ? 'text-red-700' : 'text-field'}`}>{priceWords(next, locale)}</p>}
+      {odd && (
+        <label className="flex items-start gap-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
+          <input type="checkbox" className="mt-1" checked={sure} onChange={(e) => setSure(e.target.checked)} />
+          <span>{t('priceLooksWrong')} {t('priceSure')}</span>
+        </label>
+      )}
+      <Field label={t('editDescription')}><TextArea value={f.description} maxLength={4000} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
+      <Field label={t('editDescriptionEn')}><TextArea value={f.descriptionEn} maxLength={4000} onChange={(e) => setF({ ...f, descriptionEn: e.target.value })} /></Field>
+      <ErrorText>{error}</ErrorText>
+      <div className="flex gap-2">
+        <Button tone="field" disabled={busy || !ok} onClick={save}>{t('save')}</Button>
+        <Button tone="quiet" disabled={busy} onClick={onDone}>{t('cancel')}</Button>
+      </div>
+    </div>
   );
 }
 

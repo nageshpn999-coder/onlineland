@@ -23,6 +23,12 @@ void main() {
       final m = const S(true).waMessage('OL-1003', 'కెనాల్ వాటర్', '₹23 లక్షలు ఎకరానికి', shareLink('OL-1003', 'te'));
       expect(m, endsWith('ధర: ₹23 లక్షలు ఎకరానికి\nhttps://onlineland.in/te/properties/OL-1003'));
     });
+    test('prices that look mistyped', () {
+      expect(priceLooksWrong(price: 17, basis: 'per-unit', unit: 'acre'), isTrue);
+      expect(priceLooksWrong(price: 1700000, basis: 'per-unit', unit: 'acre'), isFalse);
+      expect(priceLooksWrong(price: 8000, basis: 'per-month', unit: 'sq-ft'), isFalse);
+      expect(priceLooksWrong(price: 45, basis: 'total', unit: 'sq-yd'), isTrue);
+    });
     test('areas', () {
       expect(formatArea(5, 'acre', true), '5 ఎకరాలు');
       expect(formatArea(1, 'acre', false), '1 Acre');

@@ -67,6 +67,32 @@ class SellTab extends ConsumerWidget {
   }
 }
 
+enum PriceAnswer { ok, edit, lakhs }
+
+/// "17" typed for ₹17 lakh: show what buyers would see and offer the likely fix.
+Future<PriceAnswer?> askPrice(BuildContext context, S s, {required num price, required num area, required String basis, required String unit}) {
+  final total = basis == 'per-unit' ? price * area : price;
+  // People say land prices in lakhs, so a small number most likely means lakhs.
+  final offerLakhs = price < 1000 && (basis == 'total' || (basis == 'per-unit' && (unit == 'acre' || unit == 'gunta')));
+  return showDialog<PriceAnswer>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(s.priceCheckTitle),
+      content: Text(s.priceCheckBody(priceLine(price: price, total: total, basis: basis, unit: unit, te: s.te)), key: const Key('price-check')),
+      actions: [
+        TextButton(key: const Key('price-ok'), onPressed: () => Navigator.pop(ctx, PriceAnswer.ok), child: Text(s.priceCheckYes)),
+        TextButton(key: const Key('price-edit'), onPressed: () => Navigator.pop(ctx, PriceAnswer.edit), child: Text(s.priceCheckEdit)),
+        if (offerLakhs)
+          FilledButton(
+            key: const Key('price-lakhs'),
+            onPressed: () => Navigator.pop(ctx, PriceAnswer.lakhs),
+            child: Text(s.priceCheckLakhs(formatPrice(price * 100000, s.te))),
+          ),
+      ],
+    ),
+  );
+}
+
 class ListingForm extends ConsumerStatefulWidget {
   const ListingForm({super.key});
 
@@ -185,6 +211,13 @@ class _ListingFormState extends ConsumerState<ListingForm> {
     if (err == null && _videoStatus != null) return; // still compressing
     setState(() => _error = err);
     if (err != null) return;
+    if (priceLooksWrong(price: price!, basis: _draft.priceBasis, unit: _draft.areaUnit)) {
+      final answer = await askPrice(context, s, price: price, area: area!, basis: _draft.priceBasis, unit: _draft.areaUnit);
+      if (!mounted) return;
+      // The corrected price is shown in the form first; the owner sends it with the same button.
+      if (answer == PriceAnswer.lakhs) _price.text = (price * 100000).round().toString();
+      if (answer != PriceAnswer.ok) return;
+    }
 
     _draft
       ..title = _title.text.trim()
@@ -448,6 +481,25 @@ class _ListingFormState extends ConsumerState<ListingForm> {
           ),
         ),
       ]),
+      // The price in words while typing, exactly as buyers will read it.
+      ListenableBuilder(
+        listenable: Listenable.merge([_price, _area]),
+        builder: (context, _) {
+          final price = num.tryParse(_price.text.replaceAll(',', '').trim());
+          final area = num.tryParse(_area.text.replaceAll(',', '').trim()) ?? 0;
+          if (price == null || price <= 0) return const SizedBox.shrink();
+          final basis = _draft.priceBasis, unit = _draft.areaUnit;
+          final odd = priceLooksWrong(price: price, basis: basis, unit: unit);
+          final words = basis == 'per-unit' && area <= 0
+              ? '${formatPrice(price, te)} ${perUnit[unit]?.label(te) ?? ''}'
+              : priceLine(price: price, total: basis == 'per-unit' ? price * area : price, basis: basis, unit: unit, te: te);
+          return Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text('${odd ? '⚠️ ' : ''}$words${basis == 'per-month' ? ' ${s.basisPerMonth}' : ''}',
+                key: const Key('price-words'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: odd ? Colors.red.shade700 : Brand.green)),
+          );
+        },
+      ),
       gap,
       DropdownButtonFormField<String>(
         initialValue: _draft.district,
