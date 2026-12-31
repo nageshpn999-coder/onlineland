@@ -335,3 +335,7 @@ Approved for "everything that does not need the laptop".
 - OL-1008 went live at ₹17 per acre (₹17 lakh was meant). Admin → listing now has "మార్చండి": title, price, price basis, area, unit, description. Status, code, photos and the link stay the same; the website follows in about a minute.
 - Prices are shown in words, as buyers read them, while typing (admin and app form). Prices that look too low get a warning: admin must tick "price is right"; the app asks before sending and offers "₹17 లక్షలు గా మార్చు". Limits: `priceLooksWrong` in `packages/shared` and the app's `format.dart` (keep in step).
 - The admin list marks suspicious prices with ⚠️, so they are seen before approval.
+
+## 2026-12-31 — Undo "sold" in admin
+- Nagesh tapped Sold by mistake and there was no way back. Sold/rented listings now have "మళ్ళీ అమ్మకానికి పెట్టండి" (status back to approved; code, link and photos unchanged), and marking sold asks for confirmation first.
+- The "sold" tab also lists rented properties, which no tab showed before.

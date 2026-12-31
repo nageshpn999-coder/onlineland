@@ -301,3 +301,20 @@ test('admin fixes a price typed as 17 instead of 17 lakh; the listing stays live
   expect((await ref.get()).data()).toMatchObject({ status: 'approved', code: 'OL-1003', area: 10, title: { te: 'రోడ్డుకు ఆనుకొని ఉన్న భూమి', en: 'Farmland next to the canal' } });
   await expect(dialog.getByTestId('edit-listing')).toHaveCount(0);
 });
+
+test('marking sold asks first, and a listing sold by mistake can be put back', async ({ page }) => {
+  const ref = db().doc('properties/seed-1004');
+  await login(page);
+  await page.goto('/listings/?status=approved');
+  await page.getByRole('button', { name: /^OL-1004 / }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Mark sold' }).click();
+  expect((await ref.get()).data()!.status).toBe('approved'); // nothing happens before "yes"
+  await dialog.getByRole('button', { name: 'Yes, it is' }).click();
+  await expect.poll(async () => (await ref.get()).data()!.status).toBe('sold');
+  await page.goto('/listings/?status=sold');
+  await page.getByRole('button', { name: /^OL-1004 / }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Put back on sale' }).click();
+  await expect.poll(async () => (await ref.get()).data()!.status).toBe('approved');
+  expect((await ref.get()).data()!.code).toBe('OL-1004');
+});

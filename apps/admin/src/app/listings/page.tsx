@@ -32,7 +32,7 @@ function Listings() {
   const [status, setStatus] = useState<Status>(initial);
   const [open, setOpen] = useState<string | null>(null);
   const list = useLiveQuery<Property>(
-    () => query(collection(fb().db, 'properties'), where('status', '==', status), orderBy('createdAt', 'desc'), limit(100)),
+    () => query(collection(fb().db, 'properties'), status === 'sold' ? where('status', 'in', ['sold', 'rented']) : where('status', '==', status), orderBy('createdAt', 'desc'), limit(100)),
     `listings-${status}`,
   );
 
@@ -81,6 +81,7 @@ function ListingDrawer({ id, onClose }: { id: string; onClose: () => void }) {
   const [error, setError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [confirmSold, setConfirmSold] = useState(false);
 
   async function run(fn: () => Promise<unknown>) {
     setBusy(true);
@@ -210,7 +211,25 @@ function ListingDrawer({ id, onClose }: { id: string; onClose: () => void }) {
           )}
           {p.status === 'rejected' && p.rejectReason && <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">{p.rejectReason}</p>}
 
-          {p.status === 'approved' && (
+          {/* Marked sold by mistake (or the deal fell through): one tap puts it back, same code and link. */}
+          {(p.status === 'sold' || p.status === 'rented') && (
+            <div className="space-y-2 rounded-md bg-amber-50 p-3">
+              <p className="text-sm text-amber-900">{t('relistHint')}</p>
+              <Button tone="field" disabled={busy} onClick={() => update({ status: 'approved' })}>↩️ {t('relist')}</Button>
+            </div>
+          )}
+
+          {p.status === 'approved' && confirmSold && (
+            <div className="space-y-2 rounded-md bg-amber-50 p-3">
+              <p className="text-sm font-semibold text-amber-900">{t('soldWarn')}</p>
+              <div className="flex gap-2">
+                <Button disabled={busy} onClick={() => { setConfirmSold(false); void update({ status: p.purpose === 'rent' ? 'rented' : 'sold' }); }}>{t('soldYes')}</Button>
+                <Button tone="quiet" disabled={busy} onClick={() => setConfirmSold(false)}>{t('cancel')}</Button>
+              </div>
+            </div>
+          )}
+
+          {p.status === 'approved' && !confirmSold && (
             <div className="flex flex-wrap gap-2">
               {p.isFeatured ? (
                 <Button tone="quiet" disabled={busy} onClick={() => update({ isFeatured: false, featuredUntil: null })}>{t('unfeature')}</Button>
@@ -220,7 +239,7 @@ function ListingDrawer({ id, onClose }: { id: string; onClose: () => void }) {
               <Button tone="quiet" disabled={busy} onClick={() => update({ docsVerified: !p.docsVerified })}>
                 {p.docsVerified ? '✓ ' : ''}{t('docsVerified')}
               </Button>
-              <Button tone="quiet" disabled={busy} onClick={() => update({ status: p.purpose === 'rent' ? 'rented' : 'sold' })}>{t('markSold')}</Button>
+              <Button tone="quiet" disabled={busy} onClick={() => setConfirmSold(true)}>{t('markSold')}</Button>
               {p.code && (
                 <a className="inline-flex min-h-10 items-center px-2 text-sm text-brand underline" target="_blank" rel="noreferrer" href={`https://onlineland.in/${locale}/properties/${p.code}`}>
                   onlineland.in ↗
