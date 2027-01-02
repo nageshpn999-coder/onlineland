@@ -145,7 +145,7 @@ class FirebaseRepository implements Repository {
       'stage': 'new',
       'assignedAgentId': null,
       'notes': null,
-      if (refId != null) 'refId': refId,
+      'refId': ?refId,
       'createdAt': FieldValue.serverTimestamp(),
     });
   }

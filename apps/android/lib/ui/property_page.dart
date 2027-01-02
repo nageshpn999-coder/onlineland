@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/catalog.dart';
 import '../data/format.dart';
 import '../data/models.dart';
+import '../l10n.dart';
 import '../state.dart';
 import '../theme.dart';
 import 'forms.dart';
