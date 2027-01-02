@@ -303,6 +303,9 @@ Uri whatsappUri([String? message]) =>
     Uri.parse('https://wa.me/${AppConfig.whatsapp}${message == null ? '' : '?text=${Uri.encodeComponent(message)}'}');
 
 Future<void> openWhatsApp([String? message]) => launchUrl(whatsappUri(message), mode: LaunchMode.externalApplication);
+Future<void> openWhatsAppTo(String phone10, String message) =>
+    launchUrl(Uri.parse('https://wa.me/91$phone10?text=${Uri.encodeComponent(message)}'), mode: LaunchMode.externalApplication);
+Future<void> callNumber(String phone10) => launchUrl(Uri.parse('tel:+91$phone10'));
 Future<void> callOnlineLand() => launchUrl(Uri.parse('tel:+${AppConfig.whatsapp}'));
 Future<void> openMap(double lat, double lng) =>
     launchUrl(Uri.parse('https://www.google.com/maps/search/?api=1&query=$lat,$lng'), mode: LaunchMode.externalApplication);

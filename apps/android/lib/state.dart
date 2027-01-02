@@ -48,6 +48,7 @@ final onboardedProvider = NotifierProvider<OnboardedNotifier, bool>(OnboardedNot
 
 final propertiesProvider = FutureProvider<List<Property>>((ref) => ref.watch(repositoryProvider).approvedProperties());
 
+final dealerContactProvider = FutureProvider.family<DealerContact?, String>((ref, id) => ref.watch(repositoryProvider).dealerContact(id));
 final propertyByCodeProvider = FutureProvider.family<Property?, String>((ref, code) => ref.watch(repositoryProvider).propertyByCode(code));
 
 class FiltersNotifier extends Notifier<Filters> {

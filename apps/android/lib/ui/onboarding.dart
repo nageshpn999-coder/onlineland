@@ -59,7 +59,10 @@ class Wordmark extends StatelessWidget {
 
 /// Language first, then three short intro pages.
 class OnboardingScreen extends ConsumerStatefulWidget {
-  const OnboardingScreen({super.key});
+  const OnboardingScreen({super.key, this.next});
+
+  /// Where to go after the intro (a shared property link); home when null.
+  final String? next;
 
   @override
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -77,7 +80,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   void _finish() {
     ref.read(onboardedProvider.notifier).done();
-    context.go('/');
+    final next = widget.next;
+    context.go(next != null && next.startsWith('/property/') ? next : '/');
   }
 
   @override

@@ -118,11 +118,21 @@ class FirebaseRepository implements Repository {
   // ---------- leads ----------
 
   @override
-  Future<void> createLead({required String? propertyId, required String channel, required String locale, String? name, String? phone, String? message}) async {
-    await _leadRef(propertyId: propertyId, channel: channel, locale: locale, name: name, phone: phone, message: message);
+  Future<void> createLead({required String? propertyId, required String channel, required String locale, String? name, String? phone, String? message, String? refId}) async {
+    await _leadRef(propertyId: propertyId, channel: channel, locale: locale, name: name, phone: phone, message: message, refId: refId);
   }
 
-  Future<DocumentReference<Map<String, dynamic>>> _leadRef({required String? propertyId, required String channel, required String locale, String? name, String? phone, String? message}) {
+  @override
+  Future<DealerContact?> dealerContact(String dealerId) async {
+    final d = (await _db.doc('dealers/$dealerId').get()).data();
+    final phone = d?['phone'];
+    final until = _date(d?['validUntil']);
+    if (d == null || d['ownContact'] != true || until == null || !until.isAfter(DateTime.now())) return null;
+    if (phone is! String || !RegExp(r'^[6-9]\d{9}$').hasMatch(phone)) return null;
+    return DealerContact(name: (d['name'] as String?) ?? '', phone: phone, verified: d['verified'] == true);
+  }
+
+  Future<DocumentReference<Map<String, dynamic>>> _leadRef({required String? propertyId, required String channel, required String locale, String? name, String? phone, String? message, String? refId}) {
     String? clean(String? v) => (v == null || v.trim().isEmpty) ? null : v.trim();
     return _db.collection('leads').add({
       'propertyId': propertyId,
@@ -135,13 +145,14 @@ class FirebaseRepository implements Repository {
       'stage': 'new',
       'assignedAgentId': null,
       'notes': null,
+      if (refId != null) 'refId': refId,
       'createdAt': FieldValue.serverTimestamp(),
     });
   }
 
   @override
-  Future<void> createSiteVisit({required String propertyId, required String name, required String phone, required String date, required String slot, required String locale}) async {
-    final lead = await _leadRef(propertyId: propertyId, channel: 'site-visit', locale: locale, name: name, phone: phone, message: '$date $slot');
+  Future<void> createSiteVisit({required String propertyId, required String name, required String phone, required String date, required String slot, required String locale, String? refId}) async {
+    final lead = await _leadRef(propertyId: propertyId, channel: 'site-visit', locale: locale, name: name, phone: phone, message: '$date $slot', refId: refId);
     await _db.collection('siteVisits').add({
       'propertyId': propertyId,
       'leadId': lead.id,

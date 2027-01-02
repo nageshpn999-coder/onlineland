@@ -397,5 +397,13 @@ class ListingStats {
 final utrPattern = RegExp(r'^\d{12}$');
 
 /// Link to share a listing. The owner's own link carries `?ref=<uid>` so enquiries are credited to them.
+/// A dealer whose paid plan shows their own number on their share links (D7).
+class DealerContact {
+  const DealerContact({required this.name, required this.phone, required this.verified});
+  final String name;
+  final String phone; // 10 digits
+  final bool verified;
+}
+
 String shareLink(String code, String locale, {String? refId}) =>
     'https://onlineland.in/$locale/properties/$code${refId != null ? '?ref=${Uri.encodeQueryComponent(refId)}' : ''}';

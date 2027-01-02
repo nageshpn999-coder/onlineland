@@ -339,3 +339,9 @@ Approved for "everything that does not need the laptop".
 ## 2026-12-31 — Undo "sold" in admin
 - Nagesh tapped Sold by mistake and there was no way back. Sold/rented listings now have "మళ్ళీ అమ్మకానికి పెట్టండి" (status back to approved; code, link and photos unchanged), and marking sold asks for confirmation first.
 - The "sold" tab also lists rented properties, which no tab showed before.
+
+## 2027-01-02 — Property links open in the app
+- `https://onlineland.in/{te,en}/properties/OL-…` opens the same property in the Android app when it is installed (verified App Links); without the app, the website opens as before. Only property pages; the rest of the site stays in the browser.
+- Website serves `/.well-known/assetlinks.json` (`apps/web/public/.well-known`) with the upload key's SHA-256. **After the first Play upload, add Play's App signing key SHA-256 to that list**, or links stop opening the Play version.
+- Dealer links keep working in the app as on the website: `?ref` is credited on every enquiry (only when it is the listing's owner), and a paid dealer's own name and number are shown.
+- Opened from a link there is a home button instead of "back"; on a first launch the intro comes first, then the property.

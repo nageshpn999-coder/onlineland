@@ -265,6 +265,12 @@ class S {
         'service' => _('సేవ', 'Service'),
         _ => _('ప్లాన్', 'Plan'),
       };
+  String waMessageDealer(String dealer, String code, String title, String price, String link) => _(
+      'నమస్తే $dealer, OnlineLand లో $code: $title గురించి వివరాలు కావాలి\nధర: $price\n$link',
+      'Hello $dealer, I saw $code on OnlineLand: $title. Please share details.\nPrice: $price\n$link');
+  String get verifiedDealer => _('Verified dealer', 'Verified dealer');
+  String dealerNote(String dealer) => _('మీ enquiry $dealer కు మరియు OnlineLand team కు వెళ్తుంది.', 'Your enquiry goes to $dealer and the OnlineLand team.');
+  String get goHome => _('హోమ్', 'Home');
   String get shareThis => _('ఈ ఆస్తిని షేర్ చేయండి', 'Share this property');
   String get share => _('WhatsApp లో షేర్', 'Share on WhatsApp');
   String shareText(String title, String price, String code) =>

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/catalog.dart';
@@ -12,32 +13,43 @@ import 'video.dart';
 import 'widgets.dart';
 
 class PropertyPage extends ConsumerWidget {
-  const PropertyPage({super.key, required this.code});
+  const PropertyPage({super.key, required this.code, this.refId});
   final String code;
+
+  /// From a dealer's share link (?ref=…).
+  final String? refId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
     final async = ref.watch(propertyByCodeProvider(code));
     return async.when(
-      loading: () => Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator())),
+      loading: () => Scaffold(appBar: AppBar(leading: homeIfRoot(context, s)), body: const Center(child: CircularProgressIndicator())),
       error: (_, _) => Scaffold(
-        appBar: AppBar(),
+        appBar: AppBar(leading: homeIfRoot(context, s)),
         body: Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(s.loadError, textAlign: TextAlign.center))),
       ),
       data: (p) => p == null
-          ? Scaffold(appBar: AppBar(), body: Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(s.notFound, textAlign: TextAlign.center))))
-          : _PropertyView(property: p),
+          ? Scaffold(appBar: AppBar(leading: homeIfRoot(context, s)), body: Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(s.notFound, textAlign: TextAlign.center))))
+          : _PropertyView(property: p, refId: refId != null && refId == p.ownerId ? refId : null),
     );
   }
 }
 
+/// Opened straight from a link there is nothing to go back to, so offer the home page instead.
+Widget? homeIfRoot(BuildContext context, S s) => context.canPop()
+    ? null
+    : IconButton(key: const Key('go-home'), tooltip: s.goHome, icon: const Icon(Icons.home_outlined), onPressed: () => context.go('/'));
+
 class _PropertyView extends ConsumerWidget {
-  const _PropertyView({required this.property});
+  const _PropertyView({required this.property, this.refId});
   final Property property;
 
+  /// The listing's own dealer/owner whose link was opened (checked against ownerId; rules check it too).
+  final String? refId;
+
   void _logClick(WidgetRef ref, String channel) {
-    ref.read(repositoryProvider).createLead(propertyId: property.id, channel: channel, locale: ref.read(localeProvider)).catchError((_) {});
+    ref.read(repositoryProvider).createLead(propertyId: property.id, channel: channel, locale: ref.read(localeProvider), refId: refId).catchError((_) {});
   }
 
   @override
@@ -61,18 +73,20 @@ class _PropertyView extends ConsumerWidget {
     ];
 
     final price = priceLine(price: p.price, total: p.total, basis: p.priceBasis, unit: p.areaUnit, te: te);
+    final dealer = refId == null ? null : ref.watch(dealerContactProvider(refId!)).value;
     void share() {
       final user = ref.read(authProvider).value;
       final own = user != null && user.uid == p.ownerId;
       ref.read(repositoryProvider).track(p.id, 'share');
       shareOnWhatsApp(
         s.shareText(title, price, p.code ?? ''),
-        shareLink(p.code ?? '', ref.read(localeProvider), refId: own ? user.uid : null),
+        shareLink(p.code ?? '', ref.read(localeProvider), refId: own ? user.uid : refId),
       );
     }
 
     return Scaffold(
       appBar: AppBar(
+        leading: homeIfRoot(context, s),
         title: Text(p.code ?? ''),
         actions: [
           IconButton(
@@ -113,6 +127,19 @@ class _PropertyView extends ConsumerWidget {
                 label: Text(s.shareThis),
               ),
             ),
+            if (dealer != null) ...[
+              const SizedBox(height: 14),
+              Container(
+                key: const Key('dealer-note'),
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: Brand.greenSoft, borderRadius: BorderRadius.circular(8)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${dealer.name}${dealer.verified ? ' ✓ ${s.verifiedDealer}' : ''}', style: const TextStyle(fontWeight: FontWeight.w700, color: Brand.green)),
+                  Text(s.dealerNote(dealer.name)),
+                ]),
+              ),
+            ],
             const SizedBox(height: 20),
             Text(s.details, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
@@ -148,14 +175,14 @@ class _PropertyView extends ConsumerWidget {
             const SizedBox(height: 20),
             OutlinedButton.icon(
               key: const Key('open-enquiry'),
-              onPressed: () => showFormSheet(context, EnquiryForm(propertyId: p.id)),
+              onPressed: () => showFormSheet(context, EnquiryForm(propertyId: p.id, refId: refId)),
               icon: const Icon(Icons.edit_note),
               label: Text(s.callMeBack),
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(
               key: const Key('open-visit'),
-              onPressed: () => showFormSheet(context, SiteVisitForm(propertyId: p.id)),
+              onPressed: () => showFormSheet(context, SiteVisitForm(propertyId: p.id, refId: refId)),
               icon: const Icon(Icons.event_available),
               label: Text(s.bookVisit),
             ),
@@ -187,7 +214,14 @@ class _PropertyView extends ConsumerWidget {
                 style: FilledButton.styleFrom(backgroundColor: Brand.green, padding: const EdgeInsets.symmetric(horizontal: 10)),
                 onPressed: () {
                   _logClick(ref, 'whatsapp');
-                  openWhatsApp(s.waMessage(p.code ?? '', title, price, shareLink(p.code ?? '', ref.read(localeProvider))));
+                  final code = p.code ?? '';
+                  final link = shareLink(code, ref.read(localeProvider), refId: dealer == null ? null : refId);
+                  // A paid dealer's own link goes to the dealer (D7), as on the website.
+                  if (dealer != null) {
+                    openWhatsAppTo(dealer.phone, s.waMessageDealer(dealer.name, code, title, price, link));
+                  } else {
+                    openWhatsApp(s.waMessage(code, title, price, link));
+                  }
                 },
                 icon: const Icon(Icons.chat),
                 label: FittedBox(fit: BoxFit.scaleDown, child: Text(s.askForDetails)),
@@ -199,7 +233,7 @@ class _PropertyView extends ConsumerWidget {
                 style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10)),
                 onPressed: () {
                   _logClick(ref, 'call');
-                  callOnlineLand();
+                  dealer != null ? callNumber(dealer.phone) : callOnlineLand();
                 },
                 icon: const Icon(Icons.call),
                 label: FittedBox(fit: BoxFit.scaleDown, child: Text(s.call)),

@@ -40,15 +40,21 @@ class DemoRepository implements Repository {
   String photoUrl(String path) => '';
 
   @override
-  Future<void> createLead({required String? propertyId, required String channel, required String locale, String? name, String? phone, String? message}) async {
-    leads.add({'propertyId': propertyId, 'channel': channel, 'locale': locale, 'name': name, 'phone': phone, 'message': message});
+  Future<void> createLead({required String? propertyId, required String channel, required String locale, String? name, String? phone, String? message, String? refId}) async {
+    leads.add({'propertyId': propertyId, 'channel': channel, 'locale': locale, 'name': name, 'phone': phone, 'message': message, 'refId': refId});
   }
 
   @override
-  Future<void> createSiteVisit({required String propertyId, required String name, required String phone, required String date, required String slot, required String locale}) async {
-    await createLead(propertyId: propertyId, channel: 'site-visit', locale: locale, name: name, phone: phone, message: '$date $slot');
+  Future<void> createSiteVisit({required String propertyId, required String name, required String phone, required String date, required String slot, required String locale, String? refId}) async {
+    await createLead(propertyId: propertyId, channel: 'site-visit', locale: locale, name: name, phone: phone, message: '$date $slot', refId: refId);
     visits.add({'propertyId': propertyId, 'name': name, 'phone': phone, 'date': date, 'slot': slot});
   }
+
+  /// Tests add dealers here.
+  final dealers = <String, DealerContact>{};
+
+  @override
+  Future<DealerContact?> dealerContact(String dealerId) async => dealers[dealerId];
 
   @override
   Stream<AppUser?> authChanges() async* {

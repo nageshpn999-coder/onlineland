@@ -16,8 +16,11 @@ abstract class Repository {
   /// Public download URL for a Storage path.
   String photoUrl(String path);
 
-  Future<void> createLead({required String? propertyId, required String channel, required String locale, String? name, String? phone, String? message});
-  Future<void> createSiteVisit({required String propertyId, required String name, required String phone, required String date, required String slot, required String locale});
+  Future<void> createLead({required String? propertyId, required String channel, required String locale, String? name, String? phone, String? message, String? refId});
+  Future<void> createSiteVisit({required String propertyId, required String name, required String phone, required String date, required String slot, required String locale, String? refId});
+
+  /// The dealer behind a share link, when their plan shows their own number; null otherwise.
+  Future<DealerContact?> dealerContact(String dealerId);
 
   // ---- account ----
   Stream<AppUser?> authChanges();

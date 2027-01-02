@@ -135,6 +135,7 @@ Main Cloud Functions: `onUserCreated`, `becomeOwner`, `setUserRole`, `reviewProp
   (the deploy workflow grants it).
 - Phone OTP on Android needs the signing key's SHA-1/SHA-256 on the Firebase Android app and the Play Integrity API.
   After the first Play upload, add Play's **App signing key** fingerprints too.
+  Add the same SHA-256 to `apps/web/public/.well-known/assetlinks.json` and release the website, so property links open the Play version.
 - New website domains must be added to Auth → Authorized domains, or OTP fails there.
 - First functions deploy on a new project can fail with an Eventarc permission error; rerun after a few minutes.
 - App Hosting needs the root `package-lock.json` (Turborepo at the root).

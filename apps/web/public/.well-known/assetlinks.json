@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.onlineland.onlineland",
+      "sha256_cert_fingerprints": [
+        "61:B1:1F:F7:CA:65:76:A6:0B:07:70:D3:03:A1:B9:C0:0D:39:DE:EF:B6:3A:95:0F:12:64:B7:4D:FC:DC:2E:64"
+      ]
+    }
+  }
+]

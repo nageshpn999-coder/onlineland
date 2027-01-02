@@ -34,8 +34,9 @@ class _Done extends StatelessWidget {
 }
 
 class EnquiryForm extends ConsumerStatefulWidget {
-  const EnquiryForm({super.key, required this.propertyId});
+  const EnquiryForm({super.key, required this.propertyId, this.refId});
   final String propertyId;
+  final String? refId; // dealer share link that brought the visitor
 
   @override
   ConsumerState<EnquiryForm> createState() => _EnquiryFormState();
@@ -73,6 +74,7 @@ class _EnquiryFormState extends ConsumerState<EnquiryForm> {
     try {
       await ref.read(repositoryProvider).createLead(
             propertyId: widget.propertyId,
+            refId: widget.refId,
             channel: 'form',
             locale: ref.read(localeProvider),
             name: _name.text,
@@ -112,8 +114,9 @@ class _EnquiryFormState extends ConsumerState<EnquiryForm> {
 }
 
 class SiteVisitForm extends ConsumerStatefulWidget {
-  const SiteVisitForm({super.key, required this.propertyId});
+  const SiteVisitForm({super.key, required this.propertyId, this.refId});
   final String propertyId;
+  final String? refId; // dealer share link that brought the visitor
 
   @override
   ConsumerState<SiteVisitForm> createState() => _SiteVisitFormState();
@@ -157,6 +160,7 @@ class _SiteVisitFormState extends ConsumerState<SiteVisitForm> {
     try {
       await ref.read(repositoryProvider).createSiteVisit(
             propertyId: widget.propertyId,
+            refId: widget.refId,
             name: _name.text.trim(),
             phone: phone,
             date: _iso(_date),

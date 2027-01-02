@@ -444,3 +444,10 @@ test.describe('app download page', () => {
     expect(res.headers()['location']).toContain('/releases/download/android-prod/onlineland.apk');
   });
 });
+
+test('Android app links: assetlinks.json is served as JSON, without a redirect', async ({ request }) => {
+  const res = await request.get('/.well-known/assetlinks.json', { maxRedirects: 0 });
+  expect(res.status()).toBe(200);
+  expect(res.headers()['content-type']).toContain('application/json');
+  expect((await res.json())[0].target.package_name).toBe('in.onlineland.onlineland');
+});
